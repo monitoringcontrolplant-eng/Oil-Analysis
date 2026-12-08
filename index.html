@@ -1533,35 +1533,34 @@
     }
 
     function exportFilteredCsv() {
-      const headers = [
-        'UnitNumber','Model','Component_Cleaned','Component_Raw','SampleNumber',
-        'DateSampled','SMU','OilHours','Code','Problem','Fe','Cu','Al','Si','Na',
-        'PQIndex','ViscosityAt40C','Soot','FuelDilution','Diagnosis'
-      ];
-      const escapeCsv = (v) => {
-  const s = String(v ?? '');
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-
-
-      
-      const lines = [
-        headers.join(','),
-        ...filteredSamples.map(r => [
-          r.unit, r.model, r.comp, r.compRaw, r.sampleNo, r.dateSampled,
-          r.smu ?? '', r.oilHours ?? '', r.code, r.problem, r.fe ?? '',
-          r.cu ?? '', r.al ?? '', r.si ?? '', r.na ?? '', r.pq ?? '',
-          r.v40 ?? '', r.soot ?? '', r.fuel ?? '', r.diag
-        ].map(escapeCsv).join(','))
-      ];
-      const blob = new Blob([lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'SOS_Filtered_Equipment_Health.csv';
-      a.click();
-      URL.revokeObjectURL(url);
+  const headers = [
+    'UnitNumber','Model','Component_Cleaned','Component_Raw','SampleNumber',
+    'DateSampled','SMU','OilHours','Code','Problem','Fe','Cu','Al','Si','Na',
+    'PQIndex','ViscosityAt40C','Soot','FuelDilution','Diagnosis'
+  ];
+  const escapeCsv = (v) => {
+    const s = String(v ?? '');
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [
+    headers.join(','),
+    ...filteredSamples.map(r => [
+      r.unit, r.model, r.comp, r.compRaw, r.sampleNo, r.dateSampled,
+      r.smu ?? '', r.oilHours ?? '', r.code, r.problem, r.fe ?? '',
+      r.cu ?? '', r.al ?? '', r.si ?? '', r.na ?? '', r.pq ?? '',
+      r.v40 ?? '', r.soot ?? '', r.fuel ?? '', r.diag
+    ].map(escapeCsv).join(','))
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sos_filtered_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
       showToast(`Export ${filteredSamples.length.toLocaleString('id-ID')} baris CSV berhasil`);
     }
 
