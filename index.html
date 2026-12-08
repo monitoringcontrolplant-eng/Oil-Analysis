@@ -488,11 +488,93 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.2);
       display: none;
     }
+    /* Panel Keterangan Kiri & Kanan (Tampil di layar lebar >= 1440px) */
+.side-guide {
+  position: fixed;
+  top: 96px;
+  width: 220px;
+  max-height: calc(100vh - 135px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #24292f;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  z-index: 20;
+}
+.side-guide.left { left: 10px; }
+.side-guide.right { right: 10px; }
+.side-guide h4 {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 11.5px;
+  color: #1f4e78;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.side-guide .item { margin-bottom: 8px; }
+.side-guide .item b { color: #0f172a; }
+.side-guide .sub { margin: 3px 0 0 10px; padding: 0; color: #475569; }
+.side-guide .sub li { margin-bottom: 3px; }
+
+/* Beri ruang kiri-kanan di layar lebar agar tidak menutupi konten utama */
+@media (min-width: 1520px) {
+  body { padding-left: 235px; padding-right: 235px; }
+}
+@media (max-width: 1519px) {
+  .side-guide { display: none; }
+}
   </style>
 </head>
 <body>
   <div class="toast" id="toastBox"></div>
+<!-- Keterangan Sisi Kiri -->
+<aside class="side-guide left" aria-label="Keterangan Wear Metals dan PQ">
+  <h4>Panduan Parameter SOS</h4>
+  <div class="item">
+    <b>Wear Metals (Logam Keausan)</b><br>
+    Serbuk logam halus akibat gesekan komponen dalam. Makin tinggi = keausan makin besar.
+    <ul class="sub">
+      <li><b>Fe (Iron/Besi):</b> Gesekan <i>gear</i>, <i>liner</i>, <i>shaft</i>, atau <i>bearing</i>.</li>
+      <li><b>Cu (Copper/Tembaga):</b> Keausan <i>bushing</i>, <i>thrust washer</i>, atau <i>oil cooler</i>.</li>
+      <li><b>Al (Aluminium):</b> Keausan piston, pompa oli, atau <i>housing</i> aluminium.</li>
+      <li><b>Pb &amp; Sn:</b> Lapisan lunak pada <i>main/journal bearing</i>.</li>
+      <li><b>Cr (Krom):</b> Keausan <i>ring</i> piston atau batang hidrolik.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <b>PQ Index (Serpihan Besi Kasar)</b><br>
+    Mengukur total partikel besi berukuran besar yang tidak terbaca tes <b>Fe</b> biasa. Nilai tinggi tanda ada komponen mulai rontok/<i>spalling</i>.
+  </div>
+</aside>
 
+<!-- Keterangan Sisi Kanan -->
+<aside class="side-guide right" aria-label="Keterangan Kontaminan dan Kondisi Oli">
+  <h4>Kontaminan &amp; Kondisi Oli</h4>
+  <div class="item">
+    <b>Contaminants (Kotoran Luar)</b><br>
+    Zat asing dari luar yang mencemari oli dan mempercepat kerusakan.
+    <ul class="sub">
+      <li><b>Si (Silicon):</b> Indikator <b>debu/pasir</b> masuk (filter udara bocor/<i>seal</i> rusak).</li>
+      <li><b>Na (Sodium):</b> Indikator kebocoran <b>air pendingin (<i>coolant</i>)</b> atau air/lumpur.</li>
+      <li><b>Fuel Dilution (%):</b> Oli tercampur <b>solar</b> sehingga menjadi terlalu encer.</li>
+      <li><b>Water / Glycol:</b> Kontaminasi air atau cairan radiator yang memicu karat.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <b>Kondisi &amp; Aditif Oli</b>
+    <ul class="sub">
+      <li><b>Visco @ 40°C / 100°C:</b> Kekentalan oli (terlalu encer/kental = pelumasan buruk).</li>
+      <li><b>Soot (Jelaga):</b> Sisa pembakaran mesin yang mengentalkan oli.</li>
+      <li><b>TBN / TAN:</b> Cadangan penetral asam (TBN) &amp; tingkat keasaman oli (TAN).</li>
+      <li><b>Additives (Zn, Ca, P, Mo):</b> Zat pelindung anti-aus bawaan oli baru.</li>
+    </ul>
+  </div>
+</aside>
   <div class="sheet-container">
     <!-- Top Bar -->
     <div class="top-toolbar">
