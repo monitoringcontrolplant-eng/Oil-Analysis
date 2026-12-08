@@ -1393,10 +1393,18 @@
 
     const theadRow = table.querySelector('thead tr');
     if (theadRow && !theadRow.querySelector('th[data-life-col="1"]')) {
+      const thsInit = Array.from(theadRow.children);
+      const compThIdx = thsInit.findIndex(th => th.textContent.toLowerCase().includes('component'));
       const th = document.createElement('th');
       th.setAttribute('data-life-col', '1');
       th.textContent = 'Lifetime';
-      theadRow.appendChild(th);
+
+      // Sisipkan tepat setelah kolom Component (Cleaned)
+      if (compThIdx !== -1 && compThIdx + 1 < thsInit.length) {
+        theadRow.insertBefore(th, thsInit[compThIdx + 1]);
+      } else {
+        theadRow.appendChild(th);
+      }
     }
 
     const ths = Array.from(table.querySelectorAll('thead th'));
@@ -1405,18 +1413,26 @@
 
     const trs = table.querySelectorAll('tbody tr');
     trs.forEach(tr => {
-      const tds = Array.from(tr.children);
+      const existingTd = tr.querySelector('td[data-life-col="1"]');
+      const tds = Array.from(tr.children).filter(el => el !== existingTd);
       if (tds.length < 3) return;
 
-      const cnVal = idxCn !== -1 ? (tds[idxCn]?.textContent || '').trim() : '';
+      // Hitung indeks asli kolom sebelum td Lifetime disisipkan
+      const origIdxCn = idxCn !== -1 && idxCn > idxComp ? idxCn - 1 : idxCn;
+      const cnVal = origIdxCn !== -1 ? (tds[origIdxCn]?.textContent || '').trim() : '';
       const compVal = idxComp !== -1 ? (tds[idxComp]?.textContent || '').trim() : '';
       const lifeVal = isLoaded ? lookupLifetime(cnVal, compVal) : '...';
 
-      let td = tr.querySelector('td[data-life-col="1"]');
+      let td = existingTd;
       if (!td) {
         td = document.createElement('td');
         td.setAttribute('data-life-col', '1');
-        tr.appendChild(td);
+        // Sisipkan tepat setelah sel Component (Cleaned)
+        if (idxComp !== -1 && idxComp + 1 < tds.length) {
+          tr.insertBefore(td, tds[idxComp + 1]);
+        } else {
+          tr.appendChild(td);
+        }
       }
 
       const style = getLifetimeStyle(lifeVal);
