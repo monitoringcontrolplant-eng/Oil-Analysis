@@ -898,39 +898,58 @@
       let popRows = [];
 
       function parseDelimitedText(text) {
-        const clean = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-        if (!clean) return { headers: [], rows: [] };
-        const firstLine = clean.split('\n')[0];
-        const commaCount = (firstLine.match(/,/g) || []).length;
-        const semiCount = (firstLine.match(/;/g) || []).length;
-        const tabCount = (firstLine.match(/\t/g) || []).length;
-        let sep = ',';
-        if (tabCount > commaCount && tabCount >= semiCount) sep = '\t';
-        else if (semiCount > commaCount) sep = ';';
+        const clean = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        if (!clean.trim()) return { headers: [], rows: [] };
 
-        const lines = clean.split('\n');
-        const splitLine = (line) => {
-          const out = [];
-          let cur = '';
-          let inQuotes = false;
-          for (let i = 0; i < line.length; i++) {
-            const ch = line[i];
-            if (ch === '"') {
-              if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-              else { inQuotes = !inQuotes; }
-            } else if (ch === sep && !inQuotes) {
-              out.push(cur.trim());
-              cur = '';
-            } else {
-              cur += ch;
-            }
+        let inQ = false, commaCount = 0, semiCount = 0, tabCount = 0;
+        for (let i = 0; i < Math.min(clean.length, 2000); i++) {
+          const ch = clean[i];
+          if (ch === '"') inQ = !inQ;
+          else if (!inQ) {
+            if (ch === ',') commaCount++;
+            else if (ch === ';') semiCount++;
+            else if (ch === '\t') tabCount++;
           }
-          out.push(cur.trim());
-          return out;
-        };
+        }
+        let sep = ';';
+        if (tabCount > commaCount && tabCount >= semiCount) sep = '\t';
+        else if (commaCount > semiCount) sep = ',';
 
-        const headers = splitLine(lines[0]);
-        const rows = lines.slice(1).filter(l => l.trim() !== '').map(splitLine);
+        const allRows = [];
+        let row = [], cur = '', inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          if (ch === '"') {
+            if (inQuotes && clean[i + 1] === '"') { cur += '"'; i++; }
+            else { inQuotes = !inQuotes; }
+          } else if (ch === sep && !inQuotes) {
+            row.push(cur.replace(/\s+/g, ' ').trim());
+            cur = '';
+          } else if (ch === '\n' && !inQuotes) {
+            row.push(cur.replace(/\s+/g, ' ').trim());
+            allRows.push(row);
+            row = [];
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.length > 0 || row.length > 0) {
+          row.push(cur.replace(/\s+/g, ' ').trim());
+          allRows.push(row);
+        }
+
+        const nonEmptyRows = allRows.filter(r => r.some(cell => cell !== ''));
+        if (!nonEmptyRows.length) return { headers: [], rows: [] };
+
+        let headerIdx = 0;
+        for (let i = 0; i < Math.min(nonEmptyRows.length, 10); i++) {
+          const filled = nonEmptyRows[i].filter(c => c !== '').length;
+          if (filled >= 5) { headerIdx = i; break; }
+        }
+
+        const headers = nonEmptyRows[headerIdx];
+        const rows = nonEmptyRows.slice(headerIdx + 1);
         return { headers, rows };
       }
 
