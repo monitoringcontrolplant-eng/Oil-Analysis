@@ -1350,6 +1350,66 @@
     }
   }
 
+  function isDongfengUnit(cnText) {
+    const cnNorm = normCode(cnText);
+    if (cnNorm.startsWith('DT')) return true;
+
+    const rows = document.querySelectorAll('#tab-pareto tbody tr, tbody tr');
+    for (const tr of rows) {
+      const cells = Array.from(tr.children).map(td => (td.textContent || '').trim());
+      if (cells.some(txt => normCode(txt) === cnNorm)) {
+        return cells.some(txt => txt.toUpperCase().includes('DONGFENG'));
+      }
+    }
+    return false;
+  }
+
+  function extractAxleSide(text) {
+    const s = ` ${normCompFull(text)} `;
+    if (/\b(LH|LEFT)\b/.test(s)) return 'LH';
+    if (/\b(RH|RIGHT)\b/.test(s)) return 'RH';
+    return '';
+  }
+
+  function normalizeFinalDriveTarget(compText, isDongfeng) {
+    const full = normCompFull(compText);
+    if (!full.includes('FINAL DRIVE')) return null;
+
+    const side = extractAxleSide(full);
+    let axle = '';
+    if (full.includes('FRONT')) axle = 'FRONT';
+    else if (full.includes('REAR')) axle = 'REAR';
+    else if (full.includes('CENTER')) axle = 'CENTER';
+
+    return { isFinalDrive: true, axle, side, isDongfeng };
+  }
+
+  function mapPlannerFinalDrive(rawComp, isDongfeng) {
+    const full = normCompFull(rawComp);
+    if (!full.includes('FINAL DRIVE')) return null;
+
+    const side = extractAxleSide(full);
+    const hasA2 = /\bA2\b/.test(full);
+    const hasA3 = /\bA3\b/.test(full);
+    const hasA4 = /\bA4\b/.test(full);
+
+    let axle = '';
+    if (isDongfeng) {
+      if (hasA2) return null; // A2 pada DT Dongfeng di-skip dulu
+      if (hasA3) axle = 'FRONT';
+      else if (hasA4) axle = 'REAR';
+    } else {
+      if (hasA2) axle = 'FRONT';
+      else if (hasA3) axle = 'REAR';
+    }
+
+    if (!axle && full.includes('FRONT')) axle = 'FRONT';
+    if (!axle && full.includes('REAR')) axle = 'REAR';
+    if (!axle && full.includes('CENTER')) axle = 'CENTER';
+
+    return { axle, side };
+  }
+
   function lookupLifetime(cnText, compText) {
     const cnKey = normCode(cnText);
     const targetFull = normCompFull(compText);
@@ -1358,6 +1418,26 @@
     if (!cnKey || !targetFull) return '-';
     const list = lifetimeByCn.get(cnKey);
     if (!list || !list.length) return '-';
+
+    const dongfeng = isDongfengUnit(cnText);
+    const fdTarget = normalizeFinalDriveTarget(compText, dongfeng);
+
+    // Khusus pencocokan FINAL DRIVE dengan alias A2 / A3 / A4 + LH / RH
+    if (fdTarget && fdTarget.isFinalDrive) {
+      const fdCandidates = list
+        .map(item => ({ item, mapped: mapPlannerFinalDrive(item.full, dongfeng) }))
+        .filter(x => x.mapped && x.mapped.axle && (!fdTarget.axle || x.mapped.axle === fdTarget.axle));
+
+      if (fdCandidates.length) {
+        if (fdTarget.side) {
+          const exactSide = fdCandidates.find(x => x.mapped.side === fdTarget.side);
+          if (exactSide) return exactSide.item.lifetime;
+        }
+        const sharedAxle = fdCandidates.find(x => !x.mapped.side);
+        if (sharedAxle) return sharedAxle.item.lifetime;
+        return fdCandidates[0].item.lifetime;
+      }
+    }
 
     // 1. Cocok persis nama komponen
     const exact = list.find(item => item.full === targetFull);
