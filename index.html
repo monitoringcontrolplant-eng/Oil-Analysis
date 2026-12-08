@@ -1087,25 +1087,21 @@
           const cnIdx = headers.findIndex(h => h === 'C / N' || h === 'C/N' || h === 'CN');
           if (cnIdx === -1) return { unitToCn, cnToUnits };
 
-          const eqIdx = headers.findIndex(h => h === 'EQUIPMENT' || h.includes('EQUIPMENT'));
-          const unitIdx = headers.findIndex(h => h === 'UNIT' || h.includes('UNIT'));
-
           saved.rows.forEach(row => {
             const cnVal = String(row[cnIdx] || '').trim();
             if (!cnVal || cnVal === '-') return;
             const normCn = normalizeKey(cnVal);
+            if (!normCn) return;
 
-            [eqIdx, cnIdx, unitIdx].forEach(idx => {
-              if (idx !== -1) {
-                const rawVal = String(row[idx] || '').trim();
-                const k = normalizeKey(rawVal);
-                if (k) {
-                  if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
-                  if (idx !== cnIdx && normCn) {
-                    if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
-                    cnToUnits.get(normCn).add(rawVal);
-                  }
-                }
+            row.forEach((cellVal, idx) => {
+              if (idx === cnIdx) return;
+              const rawVal = String(cellVal || '').trim();
+              const k = normalizeKey(rawVal);
+              // Cocokkan kode unit (pola huruf + angka panjang >= 6 karakter, seperti DT33107005 / DR02451605)
+              if (k && /^[A-Z]{2,}[0-9]{4,}$/.test(k)) {
+                if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
+                if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
+                cnToUnits.get(normCn).add(rawVal);
               }
             });
           });
@@ -1189,8 +1185,8 @@
             const { cnToUnits } = buildPopulasiMaps();
 
             if (cnToUnits.has(norm)) {
-              const units = Array.from(cnToUnits.get(norm));
-              if (units.length === 1 && normalizeKey(units[0]) !== norm) {
+              const units = Array.from(cnToUnits.get(norm)).filter(u => normalizeKey(u) !== norm);
+              if (units.length > 0) {
                 isTranslating = true;
                 const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
                 nativeSetter.call(inp, units[0]);
@@ -1202,8 +1198,9 @@
             }
           };
 
-          inp.addEventListener('input', translateCnLive);
-          inp.addEventListener('change', translateCnLive);
+          inp.addEventListener('input', translateCnLive, true);
+          inp.addEventListener('keyup', translateCnLive, true);
+          inp.addEventListener('change', translateCnLive, true);
         });
       }
 
