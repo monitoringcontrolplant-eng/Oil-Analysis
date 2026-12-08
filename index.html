@@ -1066,6 +1066,26 @@
           });
         }
       });
+      // Muat otomatis dari file populasi.csv di server GitHub jika penyimpanan lokal masih kosong
+      (async function loadServerPopulasiIfNeeded() {
+        try {
+          const existing = JSON.parse(localStorage.getItem('sos_database_populasi_v1') || 'null');
+          if (existing && Array.isArray(existing.rows) && existing.rows.length > 0) return;
+
+          const res = await fetch('./populasi.csv?v=' + Date.now());
+          if (!res.ok) return;
+          const csvText = await res.text();
+          if (!csvText.trim()) return;
+
+          const parsed = typeof parseDelimitedText === 'function' ? parseDelimitedText(csvText) : null;
+          if (parsed && parsed.headers && parsed.rows && parsed.rows.length > 0) {
+            localStorage.setItem('sos_database_populasi_v1', JSON.stringify(parsed));
+            window.dispatchEvent(new Event('storage'));
+          }
+        } catch (err) {
+          console.warn('Gagal memuat populasi.csv dari server:', err);
+        }
+      })();
     })();
    (function initCnMatchEquipmentList() {
       const STORAGE_KEY = 'sos_database_populasi_v1';
