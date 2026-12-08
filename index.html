@@ -488,53 +488,65 @@
       box-shadow: 0 6px 18px rgba(0,0,0,0.2);
       display: none;
     }
-    /* Panel Keterangan Kiri & Kanan (Tampil di layar lebar >= 1440px) */
+    /* Panel Panduan Tunggal di Sisi Kiri (Sejajar dengan Header SOS MONITOR) */
 .side-guide {
   position: fixed;
-  top: 96px;
-  width: 220px;
-  max-height: calc(100vh - 135px);
+  top: 10px;
+  left: 10px;
+  width: 245px;
+  max-height: calc(100vh - 45px);
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid #d0d7de;
   border-radius: 6px;
   padding: 10px 12px;
   font-size: 11px;
-  line-height: 1.45;
+  line-height: 1.42;
   color: #24292f;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   z-index: 20;
 }
-.side-guide.left { left: 10px; }
-.side-guide.right { right: 10px; }
 .side-guide h4 {
-  margin: 0 0 6px;
-  padding-bottom: 4px;
+  margin: 0 0 8px;
+  padding-bottom: 5px;
   border-bottom: 1px solid #e5e7eb;
   font-size: 11.5px;
   color: #1f4e78;
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
-.side-guide .item { margin-bottom: 8px; }
+.side-guide .item {
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed #e5e7eb;
+}
+.side-guide .item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
 .side-guide .item b { color: #0f172a; }
-.side-guide .sub { margin: 3px 0 0 10px; padding: 0; color: #475569; }
+.side-guide .sub { margin: 3px 0 0 12px; padding: 0; color: #475569; }
 .side-guide .sub li { margin-bottom: 3px; }
 
-/* Beri ruang kiri-kanan di layar lebar agar tidak menutupi konten utama */
-@media (min-width: 1520px) {
-  body { padding-left: 235px; padding-right: 235px; }
+/* Beri ruang kiri saja agar dashboard utama tetap simetris & tidak geser ke kanan */
+@media (min-width: 1380px) {
+  body {
+    padding-left: 265px;
+    padding-right: 10px;
+  }
 }
-@media (max-width: 1519px) {
+@media (max-width: 1379px) {
   .side-guide { display: none; }
 }
   </style>
 </head>
 <body>
   <div class="toast" id="toastBox"></div>
-<!-- Keterangan Sisi Kiri -->
-<aside class="side-guide left" aria-label="Keterangan Wear Metals dan PQ">
+<!-- Panel Panduan Parameter SOS di Sisi Kiri -->
+<aside class="side-guide" aria-label="Panduan Parameter SOS">
   <h4>Panduan Parameter SOS</h4>
+
   <div class="item">
     <b>Wear Metals (Logam Keausan)</b><br>
     Serbuk logam halus akibat gesekan komponen dalam. Makin tinggi = keausan makin besar.
@@ -546,15 +558,12 @@
       <li><b>Cr (Krom):</b> Keausan <i>ring</i> piston atau batang hidrolik.</li>
     </ul>
   </div>
+
   <div class="item">
     <b>PQ Index (Serpihan Besi Kasar)</b><br>
     Mengukur total partikel besi berukuran besar yang tidak terbaca tes <b>Fe</b> biasa. Nilai tinggi tanda ada komponen mulai rontok/<i>spalling</i>.
   </div>
-</aside>
 
-<!-- Keterangan Sisi Kanan -->
-<aside class="side-guide right" aria-label="Keterangan Kontaminan dan Kondisi Oli">
-  <h4>Kontaminan &amp; Kondisi Oli</h4>
   <div class="item">
     <b>Contaminants (Kotoran Luar)</b><br>
     Zat asing dari luar yang mencemari oli dan mempercepat kerusakan.
@@ -565,6 +574,7 @@
       <li><b>Water / Glycol:</b> Kontaminasi air atau cairan radiator yang memicu karat.</li>
     </ul>
   </div>
+
   <div class="item">
     <b>Kondisi &amp; Aditif Oli</b>
     <ul class="sub">
