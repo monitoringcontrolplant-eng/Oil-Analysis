@@ -1067,7 +1067,7 @@
         }
       });
     })();
-    (function initCnMatchEquipmentList() {
+   (function initCnMatchEquipmentList() {
       const STORAGE_KEY = 'sos_database_populasi_v1';
 
       function normalizeKey(val) {
@@ -1155,7 +1155,6 @@
           });
         });
 
-        // Tambahkan label C/N di opsi dropdown Unit pada tab SOS TREND
         const trendUnitSel = document.getElementById('trendUnitSelect');
         if (trendUnitSel) {
           Array.from(trendUnitSel.options).forEach(opt => {
@@ -1170,7 +1169,6 @@
       }
 
       function bindCnSmartSearch() {
-        const { unitToCn, cnToUnits } = buildPopulasiMaps();
         const searchInputs = Array.from(document.querySelectorAll('input[type="text"], input[type="search"]')).filter(inp => {
           if (inp.id === 'populasiSearchInput') return false;
           const ph = (inp.placeholder || '').toLowerCase();
@@ -1182,24 +1180,30 @@
           inp.dataset.cnBound = '1';
           inp.placeholder = 'Ketik PlantId, C/N, model, atau komponen...';
 
-          const resolveCnIfExact = () => {
+          let isTranslating = false;
+          const translateCnLive = () => {
+            if (isTranslating) return;
             const raw = inp.value.trim();
             if (!raw) return;
             const norm = normalizeKey(raw);
+            const { cnToUnits } = buildPopulasiMaps();
+
             if (cnToUnits.has(norm)) {
               const units = Array.from(cnToUnits.get(norm));
               if (units.length === 1 && normalizeKey(units[0]) !== norm) {
-                inp.value = units[0];
+                isTranslating = true;
+                const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+                nativeSetter.call(inp, units[0]);
                 inp.dispatchEvent(new Event('input', { bubbles: true }));
+                inp.dispatchEvent(new Event('keyup', { bubbles: true }));
                 inp.dispatchEvent(new Event('change', { bubbles: true }));
+                isTranslating = false;
               }
             }
           };
 
-          inp.addEventListener('change', resolveCnIfExact);
-          inp.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') resolveCnIfExact();
-          });
+          inp.addEventListener('input', translateCnLive);
+          inp.addEventListener('change', translateCnLive);
         });
       }
 
