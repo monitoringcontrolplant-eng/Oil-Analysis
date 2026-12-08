@@ -1539,8 +1539,9 @@
         'PQIndex','ViscosityAt40C','Soot','FuelDilution','Diagnosis'
       ];
       const escapeCsv = (v) => {
-        const s = String(v ?? '');
-        return /[",
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
 
 ]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
