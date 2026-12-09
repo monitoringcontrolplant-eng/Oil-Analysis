@@ -6,6 +6,9 @@
   <title>SOS Oil Analysis Monitoring — Equipment Health & Pareto</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --bg: #eef2f6;
@@ -104,6 +107,8 @@
     .btn-primary:hover { background: #1d4ed8; }
     .btn-success { background: #15803d; border-color: #22c55e; }
     .btn-success:hover { background: #166534; }
+    .btn-exec { background: #b45309; border-color: #f59e0b; }
+    .btn-exec:hover { background: #92400e; }
 
     .filter-bar {
       display: grid;
@@ -397,13 +402,13 @@
       border-bottom-color: #ffffff;
     }
 
-    .hidden-section { display: none; }
+    .hidden-section { display: none !important; }
 
     .toast {
       position: fixed;
       top: 52px;
       right: 16px;
-      z-index: 50;
+      z-index: 90;
       background: #0f172a;
       color: #ffffff;
       padding: 8px 13px;
@@ -457,6 +462,155 @@
     .side-guide .item b { color: #0f172a; }
     .side-guide .sub { margin: 3px 0 0 12px; padding: 0; color: #475569; }
     .side-guide .sub li { margin-bottom: 3px; }
+
+    /* Modal Executive Report Direksi */
+    .exec-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .exec-modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 1080px;
+      max-height: 92vh;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .exec-modal-header {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .exec-modal-header h3 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+    }
+
+    .exec-modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .exec-preview-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 12px;
+    }
+
+    .exec-preview-card h4 {
+      margin: 0 0 8px 0;
+      font-size: 12.5px;
+      color: #1f4e78;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .exec-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .exec-kpi-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 7px 9px;
+      background: #f8fafc;
+    }
+
+    .exec-kpi-box span {
+      display: block;
+      font-size: 10.5px;
+      color: #475569;
+    }
+
+    .exec-kpi-box strong {
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .exec-charts-preview {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .exec-charts-preview { grid-template-columns: 1fr; }
+    }
+
+    .exec-charts-preview img {
+      width: 100%;
+      max-height: 190px;
+      object-fit: contain;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      background: #fff;
+      padding: 4px;
+    }
+
+    .exec-textarea {
+      width: 100%;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #0f172a;
+      background: #ffffff;
+      resize: vertical;
+    }
+
+    .exec-modal-footer {
+      padding: 10px 16px;
+      background: #e2e8f0;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .exec-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-ppt { background: #c2410c; border-color: #ea580c; }
+    .btn-ppt:hover { background: #9a3412; }
+    .btn-pdf { background: #b91c1c; border-color: #ef4444; }
+    .btn-pdf:hover { background: #991b1b; }
+    .btn-wa { background: #15803d; border-color: #22c55e; }
+    .btn-wa:hover { background: #166534; }
 
     @media (min-width: 1380px) {
       body { padding-left: 265px; padding-right: 10px; }
@@ -515,6 +669,7 @@
         <span id="datasetMeta" style="font-weight:400; font-size:11px; color:#cbd5e1;">Memuat sos_latest.csv...</span>
       </div>
       <div class="toolbar-actions">
+        <button class="btn btn-exec" id="openExecReportBtn" type="button">Report Direksi (PPT / PDF / WA)</button>
         <label class="btn btn-primary" style="margin:0;">
           Upload CSV Lab Baru
           <input type="file" id="csvUploadInput" accept=".csv,text/csv" style="display:none;" />
@@ -794,6 +949,76 @@
           </thead>
           <tbody id="populasiTbody"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REVIEW & EXPORT EXECUTIVE REPORT DIREKSI -->
+  <div id="execReportModal" class="exec-modal-backdrop hidden-section">
+    <div class="exec-modal">
+      <div class="exec-modal-header">
+        <h3>REVIEW LAPORAN EKSEKUTIF DIREKSI (PPTX / PDF / DRAFT WA)</h3>
+        <button type="button" id="closeExecModalBtn" class="btn" style="padding:3px 9px;">Tutup ✕</button>
+      </div>
+      <div class="exec-modal-body">
+        <div class="exec-preview-card">
+          <h4>1. Ringkasan Eksekutif &amp; Filter Aktif</h4>
+          <div id="execFilterSummary" style="font-size:11.5px; color:#334155; margin-bottom:8px; font-weight:600;"></div>
+          <div class="exec-kpi-grid" id="execKpiGrid"></div>
+          <div class="exec-charts-preview">
+            <div>
+              <div style="font-size:10.5px; font-weight:700; color:#475569; margin-bottom:3px;">Preview Grafik Pareto</div>
+              <img id="execParetoImg" alt="Preview Pareto" />
+            </div>
+            <div>
+              <div style="font-size:10.5px; font-weight:700; color:#475569; margin-bottom:3px;">Preview Severity Donut</div>
+              <img id="execDonutImg" alt="Preview Donut" />
+            </div>
+          </div>
+        </div>
+
+        <div class="exec-preview-card">
+          <h4>2. Rekomendasi Tindakan Manajemen (Bisa Diedit Sebelum Download / Kirim WA)</h4>
+          <textarea id="execRecTextarea" class="exec-textarea" rows="5"></textarea>
+        </div>
+
+        <div class="exec-preview-card">
+          <h4>3. Preview Draft Pesan WhatsApp (Siap Copy / Buka WA)</h4>
+          <textarea id="execWaTextarea" class="exec-textarea" rows="7"></textarea>
+        </div>
+
+        <div class="exec-preview-card">
+          <h4 id="execTablePreviewTitle">4. Preview Tabel Prioritas Unit (Top 25 di Preview — Semua Terfilter Masuk PPTX/PDF)</h4>
+          <div class="table-wrap" style="max-height:210px;">
+            <table class="excel-grid">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Unit Number</th>
+                  <th>C/N</th>
+                  <th>Model</th>
+                  <th>Komponen</th>
+                  <th>Lifetime</th>
+                  <th>Last Sample</th>
+                  <th>Last SMU</th>
+                  <th>Code</th>
+                  <th>Problem / Temuan</th>
+                </tr>
+              </thead>
+              <tbody id="execPriorityTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="exec-modal-footer">
+        <span style="font-size:11px; color:#334155; font-weight:600;">Tips: Unduh &amp; cek PPTX/PDF dulu, lalu klik Salin Draft WA untuk ditempel di chat Direksi.</span>
+        <div class="exec-btn-group">
+          <button type="button" id="downloadExecPptxBtn" class="btn btn-ppt">Download PPTX (Review)</button>
+          <button type="button" id="downloadExecPdfBtn" class="btn btn-pdf">Download PDF (Review)</button>
+          <button type="button" id="copyExecWaBtn" class="btn btn-wa">Salin Draft WA</button>
+          <button type="button" id="openExecWaBtn" class="btn btn-primary">Buka WhatsApp Web</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1858,6 +2083,371 @@
         : 'Semua nama komponen sudah baku.';
     }
 
+    // ==================== FITUR REPORT DIREKSI (PPTX / PDF / WA) ====================
+    function getExecutiveReportData() {
+      const m = document.getElementById('filterModel').value;
+      const c = document.getElementById('filterComp').value;
+      const code = document.getElementById('filterCode').value;
+      const prob = document.getElementById('filterProblem').value;
+      const q = document.getElementById('filterSearch').value.trim();
+
+      const filters = [];
+      if (m !== 'ALL') filters.push(`Model: ${m}`);
+      if (c !== 'ALL') filters.push(`Komponen: ${c}`);
+      if (code !== 'ALL') filters.push(`Status: ${code}`);
+      if (prob !== 'ALL') filters.push(`Problem: ${prob}`);
+      if (q) filters.push(`Kata Kunci: "${q}"`);
+      const filterText = filters.length ? filters.join(' | ') : 'Semua Unit & Komponen (Full Fleet)';
+
+      let cntX = 0, cntC = 0, cntN = 0;
+      const probMap = new Map();
+      const highLifeUnits = [];
+
+      equipSummaryRows.forEach(r => {
+        if (r.lastCode === 'X') cntX++;
+        else if (r.lastCode === 'C') cntC++;
+        else if (r.lastCode === 'N') cntN++;
+
+        if (r.lastCode === 'X' || r.lastCode === 'C') {
+          const p = r.lastResult || 'Abnormal (Other)';
+          probMap.set(p, (probMap.get(p) || 0) + 1);
+          const lifeNum = parseFloat(String(r.lifetime || '').replace('%', '').replace(',', '.'));
+          if (!Number.isNaN(lifeNum) && lifeNum >= 80) {
+            highLifeUnits.push({ label: `${r.cn !== '-' ? r.cn : r.unit} (${r.comp}: ${r.lifetime})`, val: lifeNum });
+          }
+        }
+      });
+
+      highLifeUnits.sort((a, b) => b.val - a.val);
+      const topProbs = [...probMap.entries()].sort((a, b) => b[1] - a[1]);
+
+      const recs = [];
+      if (cntX > 0) {
+        recs.push(`1. PRIORITAS CRITICAL (${cntX} Unit x Komponen): Segera jadwalkan inspeksi fisik lapangan, pengecekan magnetic plug/filter oli, serta verifikasi parameter abnormal sebelum potensi breakdown.`);
+      }
+      if (highLifeUnits.length > 0) {
+        const sampleHigh = highLifeUnits.slice(0, 6).map(x => x.label).join(', ');
+        recs.push(`2. PERHATIAN LIFETIME TINGGI (>=80%): ${sampleHigh}. Pertimbangkan percepatan jadwal component overhaul / penggantian unit terencana.`);
+      }
+      if (topProbs.length > 0) {
+        const actionGuides = [];
+        topProbs.slice(0, 3).forEach(([pName, count]) => {
+          const low = pName.toLowerCase();
+          if (low.includes('pq') || low.includes('wear')) actionGuides.push(`${pName} (${count}): cek keausan internal gear/bearing/liner & flush oli`);
+          else if (low.includes('silica')) actionGuides.push(`${pName} (${count}): periksa kebocoran air intake, filter udara & breather`);
+          else if (low.includes('water') || low.includes('coolant')) actionGuides.push(`${pName} (${count}): cek kebocoran oil cooler, seal & kontaminasi air`);
+          else if (low.includes('fuel')) actionGuides.push(`${pName} (${count}): cek injector, fuel pump & kebocoran solar ke crankcase`);
+          else if (low.includes('soot') || low.includes('visco')) actionGuides.push(`${pName} (${count}): evaluasi pembakaran engine, interval ganti oli & grade oli`);
+          else actionGuides.push(`${pName} (${count}): lakukan evaluasi tren parameter & resample`);
+        });
+        recs.push(`3. TINDAKAN TEKNIS DOMINAN: ${actionGuides.join('; ')}.`);
+      }
+      if (cntC > 0) {
+        recs.push(`4. PEMANTAUAN CAUTION (${cntC} Unit x Komponen): Lakukan resample SOS dalam 100–250 HM berikutnya untuk memantau tren kenaikan logam/kontaminan.`);
+      }
+      if (!recs.length) {
+        recs.push('1. KONDISI NORMAL: Pertahankan interval preventive maintenance (PM) dan jadwal pengambilan sampel SOS berkala.');
+      }
+
+      const priorityRows = equipSummaryRows.filter(r => r.lastCode === 'X' || r.lastCode === 'C');
+      const reportRows = priorityRows.length > 0 ? priorityRows : equipSummaryRows;
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      return {
+        dateStr,
+        filterText,
+        totalEquip: equipSummaryRows.length,
+        totalSamples: filteredSamples.length,
+        cntX,
+        cntC,
+        cntN,
+        topProbs,
+        defaultRecText: recs.join('\n'),
+        reportRows
+      };
+    }
+
+    function buildWaDraftText(meta, recText) {
+      const topList = meta.reportRows.slice(0, 10).map((r, i) => {
+        const idLabel = r.cn && r.cn !== '-' ? `${r.cn} / ${r.unit}` : r.unit;
+        const lifeInfo = r.lifetime && r.lifetime !== '-' ? ` | Life: ${r.lifetime}` : '';
+        return `${i + 1}. [${r.lastCode}] *${idLabel}* (${r.model} - ${r.comp}${lifeInfo}) → ${r.lastResult}`;
+      }).join('\n');
+
+      const extraCount = meta.reportRows.length > 10 ? `\n...dan ${meta.reportRows.length - 10} unit/komponen lainnya (detail lengkap pada lampiran PPTX/PDF).` : '';
+
+      return [
+        `*LAPORAN KONDISI UNIT (SOS OIL ANALYSIS)*`,
+        `Tanggal: ${meta.dateStr}`,
+        `Filter: ${meta.filterText}`,
+        ``,
+        `*Ringkasan Status Terfilter:*`,
+        `• Total Unit x Komponen: *${meta.totalEquip.toLocaleString('id-ID')}*`,
+        `• Critical (X): *${meta.cntX.toLocaleString('id-ID')}* | Caution (C): *${meta.cntC.toLocaleString('id-ID')}* | Normal (N): *${meta.cntN.toLocaleString('id-ID')}*`,
+        ``,
+        `*Rekomendasi Tindakan:*`,
+        recText.trim(),
+        ``,
+        `*Daftar Prioritas Utama:*`,
+        topList || '-',
+        extraCount,
+        ``,
+        `_Lampiran grafik Pareto & detail lengkap terlampir pada file presentasi/PDF._`
+      ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
+    }
+
+    function openExecutiveReportModal() {
+      if (!equipSummaryRows.length) {
+        showToast('Tidak ada data terfilter untuk dibuat laporan.');
+        return;
+      }
+      const meta = getExecutiveReportData();
+      document.getElementById('execFilterSummary').textContent = `Tanggal: ${meta.dateStr} | Filter Aktif: ${meta.filterText}`;
+
+      document.getElementById('execKpiGrid').innerHTML = `
+        <div class="exec-kpi-box"><span>Total Sampel</span><strong>${meta.totalSamples.toLocaleString('id-ID')}</strong></div>
+        <div class="exec-kpi-box"><span>Unit x Komponen</span><strong>${meta.totalEquip.toLocaleString('id-ID')}</strong></div>
+        <div class="exec-kpi-box" style="border-left:4px solid #dc2626;"><span>Critical (X)</span><strong style="color:#dc2626;">${meta.cntX.toLocaleString('id-ID')}</strong></div>
+        <div class="exec-kpi-box" style="border-left:4px solid #d97706;"><span>Caution (C)</span><strong style="color:#d97706;">${meta.cntC.toLocaleString('id-ID')}</strong></div>
+        <div class="exec-kpi-box" style="border-left:4px solid #16a34a;"><span>Normal (N)</span><strong style="color:#16a34a;">${meta.cntN.toLocaleString('id-ID')}</strong></div>
+      `;
+
+      const paretoCanvas = document.getElementById('paretoBarChart');
+      const donutCanvas = document.getElementById('severityDonutChart');
+      if (paretoCanvas) document.getElementById('execParetoImg').src = paretoCanvas.toDataURL('image/png', 1.0);
+      if (donutCanvas) document.getElementById('execDonutImg').src = donutCanvas.toDataURL('image/png', 1.0);
+
+      const recArea = document.getElementById('execRecTextarea');
+      recArea.value = meta.defaultRecText;
+      document.getElementById('execWaTextarea').value = buildWaDraftText(meta, recArea.value);
+
+      document.getElementById('execTablePreviewTitle').textContent =
+        `4. Preview Tabel Prioritas Unit (Menampilkan ${Math.min(25, meta.reportRows.length)} dari ${meta.reportRows.length} baris yang akan masuk ke PPTX/PDF)`;
+
+      document.getElementById('execPriorityTbody').innerHTML = meta.reportRows.slice(0, 25).map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(r.unit)}</strong></td>
+          <td>${escapeHtml(r.cn)}</td>
+          <td>${escapeHtml(r.model)}</td>
+          <td>${escapeHtml(r.comp)}</td>
+          <td style="${getLifetimeStyle(r.lifetime)}">${escapeHtml(r.lifetime)}</td>
+          <td>${escapeHtml(r.lastSample)}</td>
+          <td style="text-align:right;">${r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-'}</td>
+          <td style="text-align:center;">${codeBadgeHtml(r.lastCode)}</td>
+          <td class="${resultCellClass(r.lastResult)}">${escapeHtml(r.lastResult)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('execReportModal').classList.remove('hidden-section');
+    }
+
+    function downloadExecutivePptx() {
+      if (typeof PptxGenJS === 'undefined') {
+        showToast('Library PPTX belum termuat, pastikan koneksi internet aktif.');
+        return;
+      }
+      const meta = getExecutiveReportData();
+      const recText = document.getElementById('execRecTextarea').value.trim();
+      const paretoImg = document.getElementById('paretoBarChart').toDataURL('image/png', 1.0);
+      const donutImg = document.getElementById('severityDonutChart').toDataURL('image/png', 1.0);
+
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_WIDE';
+      pptx.author = 'Plant Condition Monitoring';
+      pptx.title = 'SOS Oil Analysis Executive Report';
+
+      // SLIDE 1: RINGKASAN & GRAFIK
+      const s1 = pptx.addSlide();
+      s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.85, fill: { color: '1E293B' } });
+      s1.addText('SOS OIL ANALYSIS — EXECUTIVE CONDITION MONITORING REPORT', {
+        x: 0.4, y: 0.15, w: 12.5, h: 0.35, fontSize: 18, bold: true, color: 'FFFFFF'
+      });
+      s1.addText(`Tanggal: ${meta.dateStr}   |   Filter: ${meta.filterText}`, {
+        x: 0.4, y: 0.5, w: 12.5, h: 0.25, fontSize: 10.5, color: 'CBD5E1'
+      });
+
+      const kpis = [
+        { label: 'Total Sampel', val: meta.totalSamples.toLocaleString('id-ID'), color: '1E293B' },
+        { label: 'Unit x Komponen', val: meta.totalEquip.toLocaleString('id-ID'), color: '2563EB' },
+        { label: 'Critical (X)', val: meta.cntX.toLocaleString('id-ID'), color: 'DC2626' },
+        { label: 'Caution (C)', val: meta.cntC.toLocaleString('id-ID'), color: 'D97706' },
+        { label: 'Normal (N)', val: meta.cntN.toLocaleString('id-ID'), color: '16A34A' }
+      ];
+      kpis.forEach((k, i) => {
+        const xPos = 0.4 + (i * 2.52);
+        s1.addShape(pptx.ShapeType.rect, { x: xPos, y: 1.0, w: 2.38, h: 0.85, fill: { color: 'F8FAFC' }, line: { color: 'CBD5E1', width: 1 } });
+        s1.addText(k.label, { x: xPos + 0.1, y: 1.08, w: 2.18, h: 0.25, fontSize: 10, color: '475569', bold: true });
+        s1.addText(k.val, { x: xPos + 0.1, y: 1.35, w: 2.18, h: 0.4, fontSize: 20, color: k.color, bold: true });
+      });
+
+      s1.addShape(pptx.ShapeType.rect, { x: 0.4, y: 2.0, w: 7.8, h: 3.3, fill: { color: 'FFFFFF' }, line: { color: 'CBD5E1', width: 1 } });
+      s1.addText('PROBLEM PARETO (SAMPEL TERBARU)', { x: 0.5, y: 2.06, w: 7.6, h: 0.25, fontSize: 11, bold: true, color: '334155', align: 'center' });
+      s1.addImage({ data: paretoImg, x: 0.5, y: 2.35, w: 7.6, h: 2.85 });
+
+      s1.addShape(pptx.ShapeType.rect, { x: 8.35, y: 2.0, w: 4.58, h: 3.3, fill: { color: 'FFFFFF' }, line: { color: 'CBD5E1', width: 1 } });
+      s1.addText('SEVERITY DISTRIBUTION (X / C / N)', { x: 8.45, y: 2.06, w: 4.38, h: 0.25, fontSize: 11, bold: true, color: '334155', align: 'center' });
+      s1.addImage({ data: donutImg, x: 8.45, y: 2.35, w: 4.38, h: 2.85 });
+
+      s1.addShape(pptx.ShapeType.rect, { x: 0.4, y: 5.45, w: 12.53, h: 1.75, fill: { color: 'FFFBEB' }, line: { color: 'F59E0B', width: 1 } });
+      s1.addText('REKOMENDASI TINDAKAN MANAJEMEN:', { x: 0.55, y: 5.52, w: 12.2, h: 0.25, fontSize: 11, bold: true, color: '92400E' });
+      s1.addText(recText, { x: 0.55, y: 5.8, w: 12.2, h: 1.32, fontSize: 9.5, color: '1E293B', valign: 'top' });
+
+      // SLIDE 2+: TABEL DAFTAR PRIORITAS UNIT (PAGINASI OTOMATIS 16 BARIS PER SLIDE)
+      const chunkSize = 16;
+      const chunks = [];
+      for (let i = 0; i < meta.reportRows.length; i += chunkSize) {
+        chunks.push(meta.reportRows.slice(i, i + chunkSize));
+      }
+
+      chunks.forEach((chunk, pageIdx) => {
+        const slide = pptx.addSlide();
+        slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.65, fill: { color: '1E293B' } });
+        slide.addText(`DAFTAR PRIORITAS EQUIPMENT HEALTH (${pageIdx + 1}/${chunks.length}) — ${meta.filterText}`, {
+          x: 0.4, y: 0.16, w: 12.5, h: 0.35, fontSize: 13.5, bold: true, color: 'FFFFFF'
+        });
+
+        const tableData = [
+          [
+            { text: 'No', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF', align: 'center' } },
+            { text: 'Unit Number', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
+            { text: 'C/N', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
+            { text: 'Model', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
+            { text: 'Komponen', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
+            { text: 'Lifetime', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF', align: 'center' } },
+            { text: 'Last Sample', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF', align: 'center' } },
+            { text: 'Last SMU', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF', align: 'right' } },
+            { text: 'Code', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF', align: 'center' } },
+            { text: 'Problem / Temuan', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } }
+          ],
+          ...chunk.map((r, idx) => {
+            const globalNo = (pageIdx * chunkSize) + idx + 1;
+            const codeFill = r.lastCode === 'X' ? 'FEE2E2' : r.lastCode === 'C' ? 'FEF3C7' : 'DCFCE7';
+            const codeColor = r.lastCode === 'X' ? '991B1B' : r.lastCode === 'C' ? '92400E' : '166534';
+            return [
+              { text: String(globalNo), options: { align: 'center' } },
+              { text: r.unit, options: { bold: true } },
+              { text: r.cn },
+              { text: r.model },
+              { text: r.comp, options: { bold: true } },
+              { text: r.lifetime, options: { align: 'center', bold: true } },
+              { text: r.lastSample, options: { align: 'center' } },
+              { text: r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-', options: { align: 'right' } },
+              { text: r.lastCode, options: { align: 'center', bold: true, fill: codeFill, color: codeColor } },
+              { text: r.lastResult }
+            ];
+          })
+        ];
+
+        slide.addTable(tableData, {
+          x: 0.4, y: 0.8, w: 12.53,
+          colW: [0.45, 1.45, 1.05, 1.55, 1.75, 0.9, 1.15, 1.0, 0.65, 2.58],
+          fontSize: 9,
+          border: { pt: 0.5, color: 'CBD5E1' },
+          rowH: 0.34,
+          valign: 'middle'
+        });
+      });
+
+      pptx.writeFile({ fileName: `SOS_Executive_Report_${new Date().toISOString().slice(0, 10)}.pptx` });
+      showToast('File PPTX berhasil diunduh! Silakan dibuka untuk review.');
+    }
+
+    function downloadExecutivePdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Library PDF belum termuat, pastikan koneksi internet aktif.');
+        return;
+      }
+      const meta = getExecutiveReportData();
+      const recText = document.getElementById('execRecTextarea').value.trim();
+      const paretoImg = document.getElementById('paretoBarChart').toDataURL('image/png', 1.0);
+      const donutImg = document.getElementById('severityDonutChart').toDataURL('image/png', 1.0);
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+      // Header Banner
+      doc.setFillColor(30, 41, 59);
+      doc.rect(0, 0, 297, 20, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(13);
+      doc.setFont(undefined, 'bold');
+      doc.text('SOS OIL ANALYSIS — EXECUTIVE CONDITION MONITORING REPORT', 12, 9);
+      doc.setFontSize(8.5);
+      doc.setFont(undefined, 'normal');
+      doc.text(`Tanggal: ${meta.dateStr}   |   Filter: ${meta.filterText}`, 12, 15.5);
+
+      // KPI Strip
+      const kpiItems = [
+        { label: 'Total Sampel', val: meta.totalSamples.toLocaleString('id-ID') },
+        { label: 'Unit x Komponen', val: meta.totalEquip.toLocaleString('id-ID') },
+        { label: 'Critical (X)', val: meta.cntX.toLocaleString('id-ID') },
+        { label: 'Caution (C)', val: meta.cntC.toLocaleString('id-ID') },
+        { label: 'Normal (N)', val: meta.cntN.toLocaleString('id-ID') }
+      ];
+      kpiItems.forEach((k, i) => {
+        const x = 12 + i * 55;
+        doc.setDrawColor(203, 213, 225);
+        doc.setFillColor(248, 250, 252);
+        doc.rect(x, 24, 52, 15, 'FD');
+        doc.setTextColor(71, 85, 105);
+        doc.setFontSize(7.5);
+        doc.text(k.label, x + 3, 29);
+        doc.setTextColor(15, 23, 42);
+        doc.setFontSize(11.5);
+        doc.setFont(undefined, 'bold');
+        doc.text(k.val, x + 3, 36);
+        doc.setFont(undefined, 'normal');
+      });
+
+      // Grafik Pareto & Donut
+      doc.setDrawColor(203, 213, 225);
+      doc.rect(12, 43, 175, 68);
+      doc.addImage(paretoImg, 'PNG', 14, 45, 171, 64);
+
+      doc.rect(191, 43, 94, 68);
+      doc.addImage(donutImg, 'PNG', 193, 45, 90, 64);
+
+      // Box Rekomendasi
+      doc.setFillColor(255, 251, 235);
+      doc.setDrawColor(245, 158, 11);
+      doc.rect(12, 115, 273, 36, 'FD');
+      doc.setTextColor(146, 64, 14);
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'bold');
+      doc.text('REKOMENDASI TINDAKAN MANAJEMEN:', 15, 121);
+      doc.setTextColor(30, 41, 59);
+      doc.setFontSize(8);
+      doc.setFont(undefined, 'normal');
+      const splitRec = doc.splitTextToSize(recText, 267);
+      doc.text(splitRec, 15, 126.5);
+
+      // Tabel Prioritas
+      doc.autoTable({
+        startY: 155,
+        margin: { left: 12, right: 12 },
+        head: [['No', 'Unit Number', 'C/N', 'Model', 'Komponen', 'Lifetime', 'Last Sample', 'Last SMU', 'Code', 'Problem / Temuan']],
+        body: meta.reportRows.map((r, i) => [
+          i + 1,
+          r.unit,
+          r.cn,
+          r.model,
+          r.comp,
+          r.lifetime,
+          r.lastSample,
+          r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-',
+          r.lastCode,
+          r.lastResult
+        ]),
+        styles: { fontSize: 7.5, cellPadding: 2, lineColor: [203, 213, 225], lineWidth: 0.2 },
+        headStyles: { fillColor: [76, 142, 201], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [248, 250, 252] }
+      });
+
+      doc.save(`SOS_Executive_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
+      showToast('File PDF berhasil diunduh! Silakan dibuka untuk review.');
+    }
+
     function processSosCsvText(csvText, fileName = 'sos_latest.csv') {
       Papa.parse(csvText, {
         header: true,
@@ -2100,6 +2690,33 @@
       renderMappingSummary();
       document.getElementById('rawCompInput').value = '';
       document.getElementById('cleanCompInput').value = '';
+    });
+
+    // Event Listener Modal Report Direksi
+    document.getElementById('openExecReportBtn').addEventListener('click', openExecutiveReportModal);
+    document.getElementById('closeExecModalBtn').addEventListener('click', () => {
+      document.getElementById('execReportModal').classList.add('hidden-section');
+    });
+    document.getElementById('execRecTextarea').addEventListener('input', () => {
+      const meta = getExecutiveReportData();
+      document.getElementById('execWaTextarea').value = buildWaDraftText(meta, document.getElementById('execRecTextarea').value);
+    });
+    document.getElementById('downloadExecPptxBtn').addEventListener('click', downloadExecutivePptx);
+    document.getElementById('downloadExecPdfBtn').addEventListener('click', downloadExecutivePdf);
+    document.getElementById('copyExecWaBtn').addEventListener('click', async () => {
+      const txt = document.getElementById('execWaTextarea').value;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Draft WA tersalin! Tinggal paste di WhatsApp & lampirkan PPTX/PDF.');
+      } catch (e) {
+        document.getElementById('execWaTextarea').select();
+        document.execCommand('copy');
+        showToast('Draft WA tersalin!');
+      }
+    });
+    document.getElementById('openExecWaBtn').addEventListener('click', () => {
+      const txt = encodeURIComponent(document.getElementById('execWaTextarea').value);
+      window.open(`https://web.whatsapp.com/send?text=${txt}`, '_blank');
     });
 
     document.addEventListener('DOMContentLoaded', bootDashboard);
