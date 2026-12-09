@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SOS Oil Analysis Monitoring — Equipment Health & Pareto</title>
+  <title> Monitoring Equipment Health & Pareto</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
@@ -135,7 +135,7 @@
     }
 
     .filter-group select,
-    .filter-group input {
+    .filter-group input[type="text"] {
       height: 29px;
       padding: 2px 7px;
       border: 1px solid var(--border);
@@ -147,8 +147,20 @@
 
     .filter-actions {
       display: flex;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
+    }
+
+    .chk-fuel {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
     }
 
     .btn-reset {
@@ -199,14 +211,14 @@
 
     .top-charts-grid {
       display: grid;
-      grid-template-columns: 1.85fr 1fr;
+      grid-template-columns: 1.55fr 1.15fr;
       gap: 10px;
       padding: 10px 12px;
       background: #ffffff;
       border-bottom: 1px solid var(--border);
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 1080px) {
       .top-charts-grid { grid-template-columns: 1fr; }
     }
 
@@ -216,29 +228,34 @@
       padding: 8px 10px;
       background: #ffffff;
       position: relative;
+      min-width: 0;
+      overflow: hidden;
     }
 
     .chart-title {
       text-align: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #334155;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
+      line-height: 1.3;
     }
 
     .chart-hint {
       text-align: center;
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--muted);
       margin-bottom: 6px;
+      line-height: 1.3;
     }
 
     .canvas-wrap-bar,
     .canvas-wrap-donut {
-      height: 225px;
+      height: 220px;
       position: relative;
+      width: 100%;
     }
 
     .section-bar {
@@ -713,6 +730,10 @@
       </div>
       <div class="filter-actions">
         <button class="btn-reset" id="resetFiltersBtn" type="button">Reset Filter</button>
+        <label class="chk-fuel" title="Centang untuk menampilkan sampel fuel/tangki non-unit (seperti AKR) di Equipment List">
+          <input type="checkbox" id="includeFuelToggle" />
+          Tampilkan Sampel Fuel
+        </label>
       </div>
     </div>
 
@@ -781,7 +802,7 @@
         </div>
         <div class="chart-box">
           <div class="chart-title">Severity Distribution (Sampel Terbaru)</div>
-          <div class="chart-hint">Komposisi kode kondisi sampel paling terakhir (X / C / N) — klik warna untuk filter Pareto &amp; tabel</div>
+          <div class="chart-hint">Komposisi kode sampel terakhir (X / C / N) — klik warna untuk filter</div>
           <div class="canvas-wrap-donut">
             <canvas id="severityDonutChart"></canvas>
           </div>
@@ -1040,7 +1061,8 @@
       unitToCn: new Map(),
       cnToUnits: new Map(),
       unitToModel: new Map(),
-      cnToModel: new Map()
+      cnToModel: new Map(),
+      serialEntries: []
     };
     let lifetimeByCn = new Map();
     let lifetimeLoaded = false;
@@ -1177,19 +1199,40 @@
         .trim();
     }
 
+    function sanitizeLifetimeValue(rawVal) {
+      const s = String(rawVal ?? '').trim();
+      if (!s || s === '-' || s === '...') return '-';
+      const upper = s.toUpperCase();
+      // Bersihkan error rumus Google Sheets (#N/A, #REF!, #VALUE!, #DIV/0!, #NAME?, #ERROR!, ERR)
+      if (upper.startsWith('#') || upper === 'N/A' || upper === 'NA' || upper === 'NULL' || upper === 'ERR') {
+        return '-';
+      }
+      return s;
+    }
+
+    function isFuelOrNonUnitSample(row) {
+      const comp = String(row.comp || '').toUpperCase();
+      const unit = String(row.unit || '').toUpperCase();
+      const model = String(row.model || '').toUpperCase();
+      return comp.startsWith('FUEL SAMPLE') || unit === 'AKR' || model === 'AKR';
+    }
+
     function rebuildPopulasiCache() {
       const unitToCn = new Map();
       const cnToUnits = new Map();
       const unitToModel = new Map();
       const cnToModel = new Map();
+      const serialEntries = [];
 
       if (!Array.isArray(popHeaders) || !popHeaders.length || !Array.isArray(popRows)) {
-        cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel };
+        cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel, serialEntries };
         return;
       }
 
       const headers = popHeaders.map(h => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
-      const cnIdx = headers.findIndex(h => h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER');
+      const cnIdx = headers.findIndex(h =>
+        h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER' || h.includes('C/N') || h.includes('C / N')
+      );
       const modelIdx = headers.findIndex(h =>
         h === 'MODEL' || h === 'UNIT MODEL' || h === 'MODEL UNIT' ||
         h === 'TYPE' || h === 'MACHINE' || h === 'MACHINE NAME' ||
@@ -1209,39 +1252,72 @@
 
         for (let c = 0; c < row.length; c++) {
           if (c === cnIdx || c === modelIdx) continue;
-          const rawVal = String(row[c] || '').trim();
-          const k = normCode(rawVal);
-          if (k && /^[A-Z]{2,}[0-9]{4,}$/.test(k)) {
-            if (cnVal && cnVal !== '-' && normCn) {
-              if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
-              if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
-              cnToUnits.get(normCn).add(rawVal);
-            }
-            if (modelVal && modelVal !== '-' && !unitToModel.has(k)) {
-              unitToModel.set(k, modelVal);
+          const rawCell = String(row[c] || '').trim();
+          if (!rawCell || rawCell === '-') continue;
+
+          const tokens = rawCell.split(/[\s,;/|]+/).filter(Boolean);
+          tokens.push(rawCell);
+
+          for (let t = 0; t < tokens.length; t++) {
+            const k = normCode(tokens[t]);
+            const digitCount = (k.match(/[0-9]/g) || []).length;
+            if (k.length >= 5 && digitCount >= 4) {
+              if (cnVal && cnVal !== '-' && normCn) {
+                if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
+                if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
+                cnToUnits.get(normCn).add(rawCell);
+              }
+              if (modelVal && modelVal !== '-' && !unitToModel.has(k)) {
+                unitToModel.set(k, modelVal);
+              }
+              if (k.length >= 6) {
+                serialEntries.push({ key: k, cn: cnVal, model: modelVal });
+              }
             }
           }
         }
       }
 
-      cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel };
+      cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel, serialEntries };
+    }
+
+    function findPopulasiMatch(unitText) {
+      const k = normCode(unitText);
+      if (!k) return null;
+
+      if (cachedPopMaps.unitToCn.has(k) || cachedPopMaps.unitToModel.has(k)) {
+        const cn = cachedPopMaps.unitToCn.get(k) || '-';
+        const model = cachedPopMaps.unitToModel.get(k) || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
+        return { cn, model };
+      }
+
+      if (cachedPopMaps.cnToUnits.has(k) || cachedPopMaps.cnToModel.has(k)) {
+        const firstUnit = cachedPopMaps.cnToUnits.get(k)?.values().next().value;
+        const cn = firstUnit ? (cachedPopMaps.unitToCn.get(normCode(firstUnit)) || unitText.trim()) : unitText.trim();
+        return { cn, model: cachedPopMaps.cnToModel.get(k) || '' };
+      }
+
+      const list = cachedPopMaps.serialEntries || [];
+      for (let i = 0; i < list.length; i++) {
+        const entry = list[i];
+        if (entry.key.endsWith(k) || k.endsWith(entry.key) || (k.length >= 7 && entry.key.includes(k))) {
+          const cn = entry.cn && entry.cn !== '-' ? entry.cn : '-';
+          const model = entry.model || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
+          return { cn, model };
+        }
+      }
+
+      return null;
     }
 
     function getCnForUnit(unitText) {
-      const k = normCode(unitText);
-      return (k && cachedPopMaps.unitToCn.get(k)) || '-';
+      const m = findPopulasiMatch(unitText);
+      return (m && m.cn) || '-';
     }
 
     function getModelFromPopulasi(unitText, fallbackModel) {
-      const k = normCode(unitText);
-      if (k) {
-        if (cachedPopMaps.unitToModel.has(k)) return cachedPopMaps.unitToModel.get(k);
-        const cn = cachedPopMaps.unitToCn.get(k);
-        if (cn) {
-          const normCn = normCode(cn);
-          if (cachedPopMaps.cnToModel.has(normCn)) return cachedPopMaps.cnToModel.get(normCn);
-        }
-      }
+      const m = findPopulasiMatch(unitText);
+      if (m && m.model && m.model !== '-') return m.model;
       return fallbackModel || 'UNKNOWN';
     }
 
@@ -1306,32 +1382,33 @@
         if (fdCandidates.length) {
           if (fdTarget.side) {
             const exactSide = fdCandidates.find(x => x.mapped.side === fdTarget.side);
-            if (exactSide) return exactSide.item.lifetime;
+            if (exactSide) return sanitizeLifetimeValue(exactSide.item.lifetime);
           }
           const sharedAxle = fdCandidates.find(x => !x.mapped.side);
-          if (sharedAxle) return sharedAxle.item.lifetime;
-          return fdCandidates[0].item.lifetime;
+          if (sharedAxle) return sanitizeLifetimeValue(sharedAxle.item.lifetime);
+          return sanitizeLifetimeValue(fdCandidates[0].item.lifetime);
         }
       }
 
       const exact = list.find(item => item.full === targetFull);
-      if (exact) return exact.lifetime;
+      if (exact) return sanitizeLifetimeValue(exact.lifetime);
 
       if (targetCore) {
         const coreMatch = list.find(item => item.core === targetCore);
-        if (coreMatch) return coreMatch.lifetime;
+        if (coreMatch) return sanitizeLifetimeValue(coreMatch.lifetime);
         const partialMatch = list.find(
           item => item.core && (item.core.includes(targetCore) || targetCore.includes(item.core))
         );
-        if (partialMatch) return partialMatch.lifetime;
+        if (partialMatch) return sanitizeLifetimeValue(partialMatch.lifetime);
       }
 
       return '-';
     }
 
     function getLifetimeStyle(val) {
-      if (!val || val === '-' || val === '...') return 'color:#64748b; font-weight:400;';
-      const num = parseFloat(String(val).replace('%', '').replace(',', '.'));
+      const clean = sanitizeLifetimeValue(val);
+      if (!clean || clean === '-' || clean === '...') return 'color:#64748b; font-weight:400;';
+      const num = parseFloat(String(clean).replace('%', '').replace(',', '.'));
       if (Number.isNaN(num)) return 'color:#0f172a; font-weight:700;';
       if (num >= 100) return 'color:#b91c1c; font-weight:700;';
       if (num >= 80) return 'color:#d97706; font-weight:700;';
@@ -1447,7 +1524,7 @@
         const meta = chart.getDatasetMeta(0);
         if (!meta || !meta.data) return;
         ctx.save();
-        ctx.font = 'bold 12px "Segoe UI", Calibri, Arial, sans-serif';
+        ctx.font = 'bold 11px "Segoe UI", Calibri, Arial, sans-serif';
         ctx.fillStyle = '#0f172a';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
@@ -1472,7 +1549,7 @@
         const total = values.reduce((a, b) => a + b, 0);
 
         ctx.save();
-        ctx.font = 'bold 12px "Segoe UI", Calibri, Arial, sans-serif';
+        ctx.font = 'bold 11.5px "Segoe UI", Calibri, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -1494,7 +1571,7 @@
           ctx.font = 'bold 10px "Segoe UI", Calibri, Arial, sans-serif';
           ctx.fillText('TOTAL', centerX, centerY - 10);
           ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 16px "Segoe UI", Calibri, Arial, sans-serif';
+          ctx.font = 'bold 15px "Segoe UI", Calibri, Arial, sans-serif';
           ctx.fillText(total.toLocaleString('id-ID'), centerX, centerY + 7);
         }
         ctx.restore();
@@ -1660,8 +1737,12 @@
       const c = document.getElementById('filterComp').value;
       const code = document.getElementById('filterCode').value;
       const prob = document.getElementById('filterProblem').value;
+      const includeFuel = document.getElementById('includeFuelToggle')?.checked || false;
 
       const baseSamples = rawSamples.filter(r => {
+        if (!includeFuel && isFuelOrNonUnitSample(r) && c === 'ALL' && m === 'ALL' && !q) {
+          return false;
+        }
         if (m !== 'ALL' && r.model !== m) return false;
         if (c !== 'ALL' && r.comp !== c) return false;
         if (q) {
@@ -1824,8 +1905,8 @@
             }
           },
           scales: {
-            x: { ticks: { font: { size: 10.5, weight: 'bold' }, color: '#1e293b' }, grid: { display: false } },
-            y: { beginAtZero: true, grace: '12%', ticks: { font: { size: 10.5 }, color: '#475569' }, grid: { color: '#e2e8f0' } }
+            x: { ticks: { font: { size: 10, weight: 'bold' }, color: '#1e293b' }, grid: { display: false } },
+            y: { beginAtZero: true, grace: '12%', ticks: { font: { size: 10 }, color: '#475569' }, grid: { color: '#e2e8f0' } }
           }
         }
       });
@@ -1850,7 +1931,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '54%',
+          cutout: '52%',
           onClick: (_, elements) => {
             if (elements && elements.length > 0) {
               const targetCodes = ['N', 'C', 'X'];
@@ -1868,7 +1949,7 @@
           plugins: {
             legend: {
               position: 'right',
-              labels: { font: { size: 11.5, weight: 'bold' }, boxWidth: 13, color: '#0f172a' }
+              labels: { font: { size: 11, weight: 'bold' }, boxWidth: 12, color: '#0f172a' }
             }
           }
         }
@@ -1902,7 +1983,7 @@
           <td>${escapeHtml(r.cn)}</td>
           <td>${escapeHtml(r.model)}</td>
           <td><strong>${escapeHtml(r.comp)}</strong></td>
-          <td style="${getLifetimeStyle(r.lifetime)}">${escapeHtml(r.lifetime)}</td>
+          <td style="${getLifetimeStyle(r.lifetime)}">${escapeHtml(sanitizeLifetimeValue(r.lifetime))}</td>
           <td>${escapeHtml(r.lastSample)}</td>
           <td style="text-align:right;">${r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-'}</td>
           <td style="text-align:right;">${r.oilHours !== null ? r.oilHours.toLocaleString('id-ID') : '-'}</td>
@@ -2111,9 +2192,10 @@
         if (r.lastCode === 'X' || r.lastCode === 'C') {
           const p = r.lastResult || 'Abnormal (Other)';
           probMap.set(p, (probMap.get(p) || 0) + 1);
-          const lifeNum = parseFloat(String(r.lifetime || '').replace('%', '').replace(',', '.'));
+          const cleanLife = sanitizeLifetimeValue(r.lifetime);
+          const lifeNum = cleanLife !== '-' ? parseFloat(String(cleanLife).replace('%', '').replace(',', '.')) : NaN;
           if (!Number.isNaN(lifeNum) && lifeNum >= 80) {
-            highLifeUnits.push({ label: `${r.cn !== '-' ? r.cn : r.unit} (${r.comp}: ${r.lifetime})`, val: lifeNum });
+            highLifeUnits.push({ label: `${r.cn !== '-' ? r.cn : r.unit} (${r.comp}: ${cleanLife})`, val: lifeNum });
           }
         }
       });
@@ -2170,7 +2252,8 @@
     function buildWaDraftText(meta, recText) {
       const topList = meta.reportRows.slice(0, 10).map((r, i) => {
         const idLabel = r.cn && r.cn !== '-' ? `${r.cn} / ${r.unit}` : r.unit;
-        const lifeInfo = r.lifetime && r.lifetime !== '-' ? ` | Life: ${r.lifetime}` : '';
+        const cleanLife = sanitizeLifetimeValue(r.lifetime);
+        const lifeInfo = cleanLife !== '-' ? ` | Life: ${cleanLife}` : '';
         return `${i + 1}. [${r.lastCode}] *${idLabel}* (${r.model} - ${r.comp}${lifeInfo}) → ${r.lastResult}`;
       }).join('\n');
 
@@ -2231,7 +2314,7 @@
           <td>${escapeHtml(r.cn)}</td>
           <td>${escapeHtml(r.model)}</td>
           <td>${escapeHtml(r.comp)}</td>
-          <td style="${getLifetimeStyle(r.lifetime)}">${escapeHtml(r.lifetime)}</td>
+          <td style="${getLifetimeStyle(r.lifetime)}">${escapeHtml(sanitizeLifetimeValue(r.lifetime))}</td>
           <td>${escapeHtml(r.lastSample)}</td>
           <td style="text-align:right;">${r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-'}</td>
           <td style="text-align:center;">${codeBadgeHtml(r.lastCode)}</td>
@@ -2257,7 +2340,6 @@
       pptx.author = 'Plant Condition Monitoring';
       pptx.title = 'SOS Oil Analysis Executive Report';
 
-      // SLIDE 1: RINGKASAN & GRAFIK
       const s1 = pptx.addSlide();
       s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.85, fill: { color: '1E293B' } });
       s1.addText('SOS OIL ANALYSIS — EXECUTIVE CONDITION MONITORING REPORT', {
@@ -2293,7 +2375,6 @@
       s1.addText('REKOMENDASI TINDAKAN MANAJEMEN:', { x: 0.55, y: 5.52, w: 12.2, h: 0.25, fontSize: 11, bold: true, color: '92400E' });
       s1.addText(recText, { x: 0.55, y: 5.8, w: 12.2, h: 1.32, fontSize: 9.5, color: '1E293B', valign: 'top' });
 
-      // SLIDE 2+: TABEL DAFTAR PRIORITAS UNIT (PAGINASI OTOMATIS 16 BARIS PER SLIDE)
       const chunkSize = 16;
       const chunks = [];
       for (let i = 0; i < meta.reportRows.length; i += chunkSize) {
@@ -2330,7 +2411,7 @@
               { text: r.cn },
               { text: r.model },
               { text: r.comp, options: { bold: true } },
-              { text: r.lifetime, options: { align: 'center', bold: true } },
+              { text: sanitizeLifetimeValue(r.lifetime), options: { align: 'center', bold: true } },
               { text: r.lastSample, options: { align: 'center' } },
               { text: r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-', options: { align: 'right' } },
               { text: r.lastCode, options: { align: 'center', bold: true, fill: codeFill, color: codeColor } },
@@ -2366,7 +2447,6 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-      // Header Banner
       doc.setFillColor(30, 41, 59);
       doc.rect(0, 0, 297, 20, 'F');
       doc.setTextColor(255, 255, 255);
@@ -2377,7 +2457,6 @@
       doc.setFont(undefined, 'normal');
       doc.text(`Tanggal: ${meta.dateStr}   |   Filter: ${meta.filterText}`, 12, 15.5);
 
-      // KPI Strip
       const kpiItems = [
         { label: 'Total Sampel', val: meta.totalSamples.toLocaleString('id-ID') },
         { label: 'Unit x Komponen', val: meta.totalEquip.toLocaleString('id-ID') },
@@ -2400,7 +2479,6 @@
         doc.setFont(undefined, 'normal');
       });
 
-      // Grafik Pareto & Donut
       doc.setDrawColor(203, 213, 225);
       doc.rect(12, 43, 175, 68);
       doc.addImage(paretoImg, 'PNG', 14, 45, 171, 64);
@@ -2408,7 +2486,6 @@
       doc.rect(191, 43, 94, 68);
       doc.addImage(donutImg, 'PNG', 193, 45, 90, 64);
 
-      // Box Rekomendasi
       doc.setFillColor(255, 251, 235);
       doc.setDrawColor(245, 158, 11);
       doc.rect(12, 115, 273, 36, 'FD');
@@ -2422,7 +2499,6 @@
       const splitRec = doc.splitTextToSize(recText, 267);
       doc.text(splitRec, 15, 126.5);
 
-      // Tabel Prioritas
       doc.autoTable({
         startY: 155,
         margin: { left: 12, right: 12 },
@@ -2433,7 +2509,7 @@
           r.cn,
           r.model,
           r.comp,
-          r.lifetime,
+          sanitizeLifetimeValue(r.lifetime),
           r.lastSample,
           r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-',
           r.lastCode,
@@ -2516,7 +2592,7 @@
       const lines = [
         headers.join(','),
         ...equipSummaryRows.map(r => [
-          r.unit, r.cn, r.model, r.comp, r.lifetime,
+          r.unit, r.cn, r.model, r.comp, sanitizeLifetimeValue(r.lifetime),
           r.lastSample, r.lastSmu ?? '', r.oilHours ?? '', r.lastCode, r.lastResult,
           r.prev1, r.code1, r.prevResult1
         ].map(escapeCsv).join(','))
@@ -2545,8 +2621,8 @@
           if (!cols || cols.length <= 3) continue;
           const cnKey = normCode(cols[1]);
           const compRaw = String(cols[2] || '').trim();
-          const lifeVal = String(cols[3] || '').trim();
-          if (!cnKey || !compRaw || !lifeVal || lifeVal === '-') continue;
+          const lifeVal = sanitizeLifetimeValue(cols[3]);
+          if (!cnKey || !compRaw || lifeVal === '-') continue;
           if (!map.has(cnKey)) map.set(cnKey, []);
           map.get(cnKey).push({
             full: normCompFull(compRaw),
@@ -2563,21 +2639,27 @@
     }
 
     async function bootDashboard() {
+      let popLoaded = false;
       try {
-        const saved = JSON.parse(localStorage.getItem(POPULASI_STORAGE_KEY) || 'null');
-        if (saved && Array.isArray(saved.headers) && Array.isArray(saved.rows) && saved.rows.length > 0) {
-          applyPopulasiData(saved.headers, saved.rows, false);
-        } else {
-          const popRes = await fetch('./populasi.csv?v=' + Date.now(), { cache: 'no-store' });
-          if (popRes.ok) {
-            const popText = await popRes.text();
-            const parsedPop = parseDelimitedText(popText);
-            if (parsedPop.headers.length && parsedPop.rows.length) {
-              applyPopulasiData(parsedPop.headers, parsedPop.rows, true);
-            }
+        const popRes = await fetch('./populasi.csv?v=' + Date.now(), { cache: 'no-store' });
+        if (popRes.ok) {
+          const popText = await popRes.text();
+          const parsedPop = parseDelimitedText(popText);
+          if (parsedPop.headers.length && parsedPop.rows.length) {
+            applyPopulasiData(parsedPop.headers, parsedPop.rows, true);
+            popLoaded = true;
           }
         }
       } catch (e) {}
+
+      if (!popLoaded) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(POPULASI_STORAGE_KEY) || 'null');
+          if (saved && Array.isArray(saved.headers) && Array.isArray(saved.rows) && saved.rows.length > 0) {
+            applyPopulasiData(saved.headers, saved.rows, false);
+          }
+        } catch (e) {}
+      }
 
       try {
         const sosRes = await fetch('./sos_latest.csv?v=' + Date.now(), { cache: 'no-store' });
@@ -2597,12 +2679,15 @@
       document.getElementById(id).addEventListener('change', applyFilters);
     });
 
+    document.getElementById('includeFuelToggle').addEventListener('change', applyFilters);
+
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       document.getElementById('filterSearch').value = '';
       document.getElementById('filterModel').value = 'ALL';
       document.getElementById('filterComp').value = 'ALL';
       document.getElementById('filterCode').value = 'ALL';
       document.getElementById('filterProblem').value = 'ALL';
+      document.getElementById('includeFuelToggle').checked = false;
       applyFilters();
       showToast('Semua filter di-reset');
     });
