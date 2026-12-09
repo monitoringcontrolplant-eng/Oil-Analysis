@@ -1132,6 +1132,12 @@
         return { unitToCn, cnToUnits };
       }
 
+      window._sosGetCn = function(unitText) {
+        const { unitToCn } = buildPopulasiMaps();
+        const normUnit = normalizeKey(unitText);
+        return (normUnit && unitToCn.get(normUnit)) || '-';
+      };
+
       function syncCnColumn() {
         const { unitToCn } = buildPopulasiMaps();
         const tables = [
@@ -1456,6 +1462,10 @@
         return '-';
       }
 
+      window._sosGetLifetime = function(cnText, compText) {
+        return isLoaded ? lookupLifetime(cnText, compText) : '-';
+      };
+
       function getLifetimeStyle(val) {
         if (!val || val === '-' || val === '...') return { color: '#64748b', weight: '400' };
         const num = parseFloat(val.replace('%', '').replace(',', '.'));
@@ -1712,7 +1722,6 @@
         const total = values.reduce((a, b) => a + b, 0);
 
         ctx.save();
-        // 1. Tampilkan angka BOLD pada setiap irisan donut yang cukup lebar
         ctx.font = 'bold 12px "Segoe UI", Calibri, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1729,7 +1738,6 @@
           ctx.fillText(val.toLocaleString('id-ID'), pos.x, pos.y);
         });
 
-        // 2. Tampilkan TOTAL KESELURUHAN BOLD di tengah lubang Donut
         if (meta.data.length > 0) {
           const centerX = meta.data[0].x;
           const centerY = meta.data[0].y;
@@ -2390,32 +2398,59 @@
 
     function exportFilteredCsv() {
       const headers = [
-        'UnitNumber','Model','Component_Cleaned','Component_Raw','SampleNumber',
-        'DateSampled','SMU','OilHours','Code','Problem','Fe','Cu','Al','Si','Na',
-        'PQIndex','ViscosityAt40C','Soot','FuelDilution','Diagnosis'
+        'UnitNumber',
+        'C/N',
+        'Model',
+        'Component_Cleaned',
+        'Lifetime',
+        'LastSample',
+        'LastSMU',
+        'OilHours',
+        'LastCode',
+        'LastProblem',
+        'PrevSample1',
+        'PrevCode1',
+        'PrevResult1'
       ];
+
       const escapeCsv = (v) => {
         const s = String(v ?? '');
         return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
+
       const lines = [
         headers.join(','),
-        ...filteredSamples.map(r => [
-          r.unit, r.model, r.comp, r.compRaw, r.sampleNo, r.dateSampled,
-          r.smu ?? '', r.oilHours ?? '', r.code, r.problem, r.fe ?? '',
-          r.cu ?? '', r.al ?? '', r.si ?? '', r.na ?? '', r.pq ?? '',
-          r.v40 ?? '', r.soot ?? '', r.fuel ?? '', r.diag
-        ].map(escapeCsv).join(','))
+        ...equipSummaryRows.map(r => {
+          const cn = typeof window._sosGetCn === 'function' ? window._sosGetCn(r.unit) : '-';
+          const lifetime = typeof window._sosGetLifetime === 'function' ? window._sosGetLifetime(cn, r.comp) : '-';
+          return [
+            r.unit,
+            cn,
+            r.model,
+            r.comp,
+            lifetime,
+            r.lastSample,
+            r.lastSmu ?? '',
+            r.oilHours ?? '',
+            r.lastCode,
+            r.lastResult,
+            r.prev1,
+            r.code1,
+            r.prevResult1
+          ].map(escapeCsv).join(',');
+        })
       ];
+
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `sos_filtered_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `equipment_health_lifetime_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      showToast(`Berhasil export ${equipSummaryRows.length.toLocaleString('id-ID')} baris Equipment List + Lifetime`);
     }
 
     // Event bindings
