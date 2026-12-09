@@ -1670,6 +1670,19 @@
             borderWidth: 2
           }]
         },
+        onClick: (_, elements) => {
+  if (elements && elements.length > 0) {
+    const idx = elements[0].index;
+    const codeSel = document.getElementById('filterCode');
+    const targetCodes = ['N', 'C', 'X'];
+    const clickedCode = targetCodes[idx];
+    if (codeSel && clickedCode) {
+      codeSel.value = (codeSel.value === clickedCode) ? 'ALL' : clickedCode;
+      applyFilters();
+      showToast(`Filter status: ${codeSel.value}`);
+    }
+  }
+},
         options: {
           responsive: true,
           maintainAspectRatio: false,
