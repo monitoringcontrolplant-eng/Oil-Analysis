@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> Monitoring Equipment Health & Pareto</title>
+  <title>SOS Oil Analysis Monitoring — Equipment Health & Pareto</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
@@ -480,7 +480,6 @@
     .side-guide .sub { margin: 3px 0 0 12px; padding: 0; color: #475569; }
     .side-guide .sub li { margin-bottom: 3px; }
 
-    /* Modal Executive Report Direksi */
     .exec-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1199,11 +1198,30 @@
         .trim();
     }
 
+    function editDistanceWithin(a, b, maxDiff = 2) {
+      if (Math.abs(a.length - b.length) > maxDiff) return maxDiff + 1;
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        let prev = dp[0];
+        dp[0] = i;
+        let rowMin = dp[0];
+        for (let j = 1; j <= n; j++) {
+          const temp = dp[j];
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+          prev = temp;
+          if (dp[j] < rowMin) rowMin = dp[j];
+        }
+        if (rowMin > maxDiff) return maxDiff + 1;
+      }
+      return dp[n];
+    }
+
     function sanitizeLifetimeValue(rawVal) {
       const s = String(rawVal ?? '').trim();
       if (!s || s === '-' || s === '...') return '-';
       const upper = s.toUpperCase();
-      // Bersihkan error rumus Google Sheets (#N/A, #REF!, #VALUE!, #DIV/0!, #NAME?, #ERROR!, ERR)
       if (upper.startsWith('#') || upper === 'N/A' || upper === 'NA' || upper === 'NULL' || upper === 'ERR') {
         return '-';
       }
@@ -1231,12 +1249,16 @@
 
       const headers = popHeaders.map(h => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
       const cnIdx = headers.findIndex(h =>
-        h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER' || h.includes('C/N') || h.includes('C / N')
+        h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER' || h === 'NO UNIT' ||
+        h.includes('C/N') || h.includes('C / N') || h.includes('KODE UNIT')
+      );
+      const merkIdx = headers.findIndex(h =>
+        h === 'MERK' || h === 'MEREK' || h === 'BRAND' || h === 'MAKE'
       );
       const modelIdx = headers.findIndex(h =>
         h === 'MODEL' || h === 'UNIT MODEL' || h === 'MODEL UNIT' ||
-        h === 'TYPE' || h === 'MACHINE' || h === 'MACHINE NAME' ||
-        h.includes('MODEL') || h.includes('TYPE UNIT')
+        h === 'TYPE' || h === 'UNIT TYPE' || h === 'MACHINE' || h === 'MACHINE NAME' ||
+        h.includes('MODEL') || h.includes('TYPE')
       );
 
       for (let i = 0; i < popRows.length; i++) {
@@ -1244,19 +1266,27 @@
         if (!row) continue;
         const cnVal = cnIdx !== -1 ? String(row[cnIdx] || '').trim() : '';
         const normCn = cnVal && cnVal !== '-' ? normCode(cnVal) : '';
-        const modelVal = modelIdx !== -1 ? String(row[modelIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+
+        const merkVal = merkIdx !== -1 ? String(row[merkIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+        let modelVal = modelIdx !== -1 ? String(row[modelIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+        if (merkVal && merkVal !== '-' && modelVal && modelVal !== '-' && !modelVal.startsWith(merkVal + ' ')) {
+          modelVal = `${merkVal} ${modelVal}`;
+        }
 
         if (normCn && modelVal && modelVal !== '-' && !cnToModel.has(normCn)) {
           cnToModel.set(normCn, modelVal);
         }
 
         for (let c = 0; c < row.length; c++) {
-          if (c === cnIdx || c === modelIdx) continue;
+          if (c === cnIdx || c === modelIdx || c === merkIdx) continue;
           const rawCell = String(row[c] || '').trim();
           if (!rawCell || rawCell === '-') continue;
 
-          const tokens = rawCell.split(/[\s,;/|]+/).filter(Boolean);
+          const tokens = rawCell.split(/[\s,;/|()]+/).filter(Boolean);
           tokens.push(rawCell);
+
+          const numMatches = rawCell.match(/[0-9]{5,}/g) || [];
+          numMatches.forEach(numStr => tokens.push(numStr));
 
           for (let t = 0; t < tokens.length; t++) {
             const k = normCode(tokens[t]);
@@ -1270,7 +1300,7 @@
               if (modelVal && modelVal !== '-' && !unitToModel.has(k)) {
                 unitToModel.set(k, modelVal);
               }
-              if (k.length >= 6) {
+              if (k.length >= 5) {
                 serialEntries.push({ key: k, cn: cnVal, model: modelVal });
               }
             }
@@ -1285,18 +1315,29 @@
       const k = normCode(unitText);
       if (!k) return null;
 
+      // 1. Cek exact match langsung
       if (cachedPopMaps.unitToCn.has(k) || cachedPopMaps.unitToModel.has(k)) {
         const cn = cachedPopMaps.unitToCn.get(k) || '-';
         const model = cachedPopMaps.unitToModel.get(k) || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
         return { cn, model };
       }
 
+      // 2. Cek apakah PlantId adalah C/N itu sendiri
       if (cachedPopMaps.cnToUnits.has(k) || cachedPopMaps.cnToModel.has(k)) {
         const firstUnit = cachedPopMaps.cnToUnits.get(k)?.values().next().value;
         const cn = firstUnit ? (cachedPopMaps.unitToCn.get(normCode(firstUnit)) || unitText.trim()) : unitText.trim();
         return { cn, model: cachedPopMaps.cnToModel.get(k) || '' };
       }
 
+      // 3. Cek angka serial murni
+      const digitsOnly = (k.match(/[0-9]{5,}/g) || [])[0];
+      if (digitsOnly && (cachedPopMaps.unitToCn.has(digitsOnly) || cachedPopMaps.unitToModel.has(digitsOnly))) {
+        const cn = cachedPopMaps.unitToCn.get(digitsOnly) || '-';
+        const model = cachedPopMaps.unitToModel.get(digitsOnly) || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
+        return { cn, model };
+      }
+
+      // 4. Cek kecocokan parsial / suffix
       const list = cachedPopMaps.serialEntries || [];
       for (let i = 0; i < list.length; i++) {
         const entry = list[i];
@@ -1305,6 +1346,26 @@
           const model = entry.model || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
           return { cn, model };
         }
+      }
+
+      // 5. Toleransi beda 1-2 karakter (misal HT10681178 vs HT010681178) dengan awalan huruf sama
+      const prefixLetters = (k.match(/^[A-Z]+/) || [''])[0];
+      let bestFuzzy = null;
+      let bestDist = 3;
+      for (let i = 0; i < list.length; i++) {
+        const entry = list[i];
+        if (Math.abs(entry.key.length - k.length) > 2) continue;
+        if (prefixLetters && !entry.key.startsWith(prefixLetters)) continue;
+        const dist = editDistanceWithin(k, entry.key, 2);
+        if (dist < bestDist && (entry.cn || entry.model)) {
+          bestDist = dist;
+          bestFuzzy = entry;
+        }
+      }
+      if (bestFuzzy) {
+        const cn = bestFuzzy.cn && bestFuzzy.cn !== '-' ? bestFuzzy.cn : '-';
+        const model = bestFuzzy.model || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
+        return { cn, model };
       }
 
       return null;
@@ -1420,7 +1481,7 @@
       if (!clean.trim()) return { headers: [], rows: [] };
 
       let inQ = false, commaCount = 0, semiCount = 0, tabCount = 0;
-      for (let i = 0; i < Math.min(clean.length, 2000); i++) {
+      for (let i = 0; i < Math.min(clean.length, 3000); i++) {
         const ch = clean[i];
         if (ch === '"') inQ = !inQ;
         else if (!inQ) {
@@ -1462,7 +1523,8 @@
 
       let headerIdx = 0;
       for (let i = 0; i < Math.min(nonEmptyRows.length, 10); i++) {
-        if (nonEmptyRows[i].filter(c => c !== '').length >= 5) {
+        const joined = nonEmptyRows[i].join(' ').toUpperCase();
+        if (joined.includes('C/N') || joined.includes('C / N') || joined.includes('MODEL') || joined.includes('SERIAL') || nonEmptyRows[i].filter(c => c !== '').length >= 3) {
           headerIdx = i;
           break;
         }
@@ -2164,7 +2226,6 @@
         : 'Semua nama komponen sudah baku.';
     }
 
-    // ==================== FITUR REPORT DIREKSI (PPTX / PDF / WA) ====================
     function getExecutiveReportData() {
       const m = document.getElementById('filterModel').value;
       const c = document.getElementById('filterComp').value;
@@ -2777,7 +2838,6 @@
       document.getElementById('cleanCompInput').value = '';
     });
 
-    // Event Listener Modal Report Direksi
     document.getElementById('openExecReportBtn').addEventListener('click', openExecutiveReportModal);
     document.getElementById('closeExecModalBtn').addEventListener('click', () => {
       document.getElementById('execReportModal').classList.add('hidden-section');
