@@ -610,7 +610,7 @@
     <div class="filter-bar">
       <div class="filter-group">
         <label for="filterSearch">Cari Unit / Model / Komponen</label>
-        <input type="text" id="filterSearch" placeholder="Ketik PlantId, model, atau komponen..." />
+        <input type="text" id="filterSearch" placeholder="Ketik PlantId, C/N, model, atau komponen..." />
       </div>
       <div class="filter-group">
         <label for="filterModel">Model Unit (Machine)</label>
@@ -1246,6 +1246,322 @@
       });
     })();
 
+    (function initSimpleLifetimeColumn() {
+      const LIFETIME_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSsuPX-WrhrMBJFe5YYArzTTQjKgQiH6Nk8s9lV4zd_hfwWe3kcG7IktzF27BFOpHxGLqIf-tchs_b1/pub?gid=0&single=true&output=csv';
+
+      // Kolom B = index 1 (C/N), Kolom C = index 2 (COMPONENT), Kolom D = index 3 (LIFETIME)
+      const COL_CN = 1;
+      const COL_COMP = 2;
+      const COL_LIFE = 3;
+
+      const lifetimeByCn = new Map();
+      let isLoaded = false;
+
+      function normCode(v) {
+        return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+      }
+
+      function normCompFull(v) {
+        return String(v || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+      }
+
+      function normCompCore(v) {
+        return normCompFull(v)
+          .replace(/\b(ASSEMBLY|ASSY|SYSTEM|UNIT|GROUP)\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function cleanLifetimeValue(raw) {
+        const s = String(raw || '').trim();
+        if (!s || s === '-') return '-';
+        return s;
+      }
+
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cell);
+              cell = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+            } else {
+              cell += ch;
+            }
+          }
+        }
+        if (cell.length > 0 || row.length > 0) {
+          row.push(cell);
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function buildLifetimeIndex(rows) {
+        lifetimeByCn.clear();
+        if (!Array.isArray(rows) || rows.length <= 1) return;
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          if (!cols || cols.length <= COL_LIFE) continue;
+
+          const cnKey = normCode(cols[COL_CN]);
+          const compRaw = String(cols[COL_COMP] || '').trim();
+          const lifeVal = cleanLifetimeValue(cols[COL_LIFE]);
+
+          if (!cnKey || !compRaw || lifeVal === '-') continue;
+
+          const entry = {
+            full: normCompFull(compRaw),
+            core: normCompCore(compRaw),
+            lifetime: lifeVal
+          };
+
+          if (!lifetimeByCn.has(cnKey)) {
+            lifetimeByCn.set(cnKey, []);
+          }
+          lifetimeByCn.get(cnKey).push(entry);
+        }
+      }
+
+      function isDongfengUnit(cnText) {
+        const cnNorm = normCode(cnText);
+        if (cnNorm.startsWith('DT')) return true;
+
+        const rows = document.querySelectorAll('#tab-pareto tbody tr, tbody tr');
+        for (const tr of rows) {
+          const cells = Array.from(tr.children).map(td => (td.textContent || '').trim());
+          if (cells.some(txt => normCode(txt) === cnNorm)) {
+            return cells.some(txt => txt.toUpperCase().includes('DONGFENG'));
+          }
+        }
+        return false;
+      }
+
+      function extractAxleSide(text) {
+        const s = ` ${normCompFull(text)} `;
+        if (/\b(LH|LEFT)\b/.test(s)) return 'LH';
+        if (/\b(RH|RIGHT)\b/.test(s)) return 'RH';
+        return '';
+      }
+
+      function normalizeFinalDriveTarget(compText, isDongfeng) {
+        const full = normCompFull(compText);
+        if (!full.includes('FINAL DRIVE')) return null;
+
+        const side = extractAxleSide(full);
+        let axle = '';
+        if (full.includes('FRONT')) axle = 'FRONT';
+        else if (full.includes('REAR')) axle = 'REAR';
+        else if (full.includes('CENTER')) axle = 'CENTER';
+
+        return { isFinalDrive: true, axle, side, isDongfeng };
+      }
+
+      function mapPlannerFinalDrive(rawComp, isDongfeng) {
+        const full = normCompFull(rawComp);
+        if (!full.includes('FINAL DRIVE')) return null;
+
+        const side = extractAxleSide(full);
+        const hasA2 = /\bA2\b/.test(full);
+        const hasA3 = /\bA3\b/.test(full);
+        const hasA4 = /\bA4\b/.test(full);
+
+        let axle = '';
+        if (isDongfeng) {
+          if (hasA2) return null; // A2 pada DT Dongfeng di-skip dulu
+          if (hasA3) axle = 'FRONT';
+          else if (hasA4) axle = 'REAR';
+        } else {
+          if (hasA2) axle = 'FRONT';
+          else if (hasA3) axle = 'REAR';
+        }
+
+        if (!axle && full.includes('FRONT')) axle = 'FRONT';
+        if (!axle && full.includes('REAR')) axle = 'REAR';
+        if (!axle && full.includes('CENTER')) axle = 'CENTER';
+
+        return { axle, side };
+      }
+
+      function lookupLifetime(cnText, compText) {
+        const cnKey = normCode(cnText);
+        const targetFull = normCompFull(compText);
+        const targetCore = normCompCore(compText);
+
+        if (!cnKey || !targetFull) return '-';
+        const list = lifetimeByCn.get(cnKey);
+        if (!list || !list.length) return '-';
+
+        const dongfeng = isDongfengUnit(cnText);
+        const fdTarget = normalizeFinalDriveTarget(compText, dongfeng);
+
+        if (fdTarget && fdTarget.isFinalDrive) {
+          const fdCandidates = list
+            .map(item => ({ item, mapped: mapPlannerFinalDrive(item.full, dongfeng) }))
+            .filter(x => x.mapped && x.mapped.axle && (!fdTarget.axle || x.mapped.axle === fdTarget.axle));
+
+          if (fdCandidates.length) {
+            if (fdTarget.side) {
+              const exactSide = fdCandidates.find(x => x.mapped.side === fdTarget.side);
+              if (exactSide) return exactSide.item.lifetime;
+            }
+            const sharedAxle = fdCandidates.find(x => !x.mapped.side);
+            if (sharedAxle) return sharedAxle.item.lifetime;
+            return fdCandidates[0].item.lifetime;
+          }
+        }
+
+        const exact = list.find(item => item.full === targetFull);
+        if (exact) return exact.lifetime;
+
+        if (targetCore) {
+          const coreMatch = list.find(item => item.core === targetCore);
+          if (coreMatch) return coreMatch.lifetime;
+
+          const partialMatch = list.find(
+            item => item.core && (item.core.includes(targetCore) || targetCore.includes(item.core))
+          );
+          if (partialMatch) return partialMatch.lifetime;
+        }
+
+        return '-';
+      }
+
+      function getLifetimeStyle(val) {
+        if (!val || val === '-' || val === '...') return { color: '#64748b', weight: '400' };
+        const num = parseFloat(val.replace('%', '').replace(',', '.'));
+        if (Number.isNaN(num)) return { color: '#0f172a', weight: '700' };
+        if (num >= 100) return { color: '#b91c1c', weight: '700' };
+        if (num >= 80) return { color: '#d97706', weight: '700' };
+        return { color: '#15803d', weight: '700' };
+      }
+
+      function applyLifetimeColumn() {
+        const table = document.querySelector('#tab-pareto table') || document.querySelector('table');
+        if (!table) return;
+
+        const theadRow = table.querySelector('thead tr');
+        if (theadRow && !theadRow.querySelector('th[data-life-col="1"]')) {
+          const thsInit = Array.from(theadRow.children);
+          const compThIdx = thsInit.findIndex(th => th.textContent.toLowerCase().includes('component'));
+          const th = document.createElement('th');
+          th.setAttribute('data-life-col', '1');
+          th.textContent = 'Lifetime';
+
+          if (compThIdx !== -1 && compThIdx + 1 < thsInit.length) {
+            theadRow.insertBefore(th, thsInit[compThIdx + 1]);
+          } else {
+            theadRow.appendChild(th);
+          }
+        }
+
+        const ths = Array.from(table.querySelectorAll('thead th'));
+        const idxCn = ths.findIndex(th => th.textContent.replace(/\s+/g, '').toLowerCase().includes('c/n'));
+        const idxComp = ths.findIndex(th => th.textContent.toLowerCase().includes('component'));
+
+        const trs = table.querySelectorAll('tbody tr');
+        trs.forEach(tr => {
+          const existingTd = tr.querySelector('td[data-life-col="1"]');
+          const tds = Array.from(tr.children).filter(el => el !== existingTd);
+          if (tds.length < 3) return;
+
+          const origIdxCn = idxCn !== -1 && idxCn > idxComp ? idxCn - 1 : idxCn;
+          const cnVal = origIdxCn !== -1 ? (tds[origIdxCn]?.textContent || '').trim() : '';
+          const compVal = idxComp !== -1 ? (tds[idxComp]?.textContent || '').trim() : '';
+          const lifeVal = isLoaded ? lookupLifetime(cnVal, compVal) : '...';
+
+          let td = existingTd;
+          if (!td) {
+            td = document.createElement('td');
+            td.setAttribute('data-life-col', '1');
+            if (idxComp !== -1 && idxComp + 1 < tds.length) {
+              tr.insertBefore(td, tds[idxComp + 1]);
+            } else {
+              tr.appendChild(td);
+            }
+          }
+
+          const style = getLifetimeStyle(lifeVal);
+          td.textContent = lifeVal;
+          td.style.color = style.color;
+          td.style.fontWeight = style.weight;
+        });
+      }
+
+      async function loadAndApply() {
+        try {
+          const res = await fetch(LIFETIME_CSV_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const csvText = await res.text();
+          buildLifetimeIndex(parseCsv(csvText));
+        } catch (err) {
+          // Tetap lanjutkan tanpa menghentikan dashboard utama
+        } finally {
+          isLoaded = true;
+          applyLifetimeColumn();
+        }
+      }
+
+      function observeTableChanges() {
+        const tbody = document.querySelector('#tab-pareto tbody') || document.querySelector('tbody');
+        if (!tbody) return;
+
+        let pending = false;
+        const obs = new MutationObserver(() => {
+          if (pending) return;
+          pending = true;
+          requestAnimationFrame(() => {
+            pending = false;
+            applyLifetimeColumn();
+          });
+        });
+
+        obs.observe(tbody, { childList: true, subtree: true });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          applyLifetimeColumn();
+          observeTableChanges();
+          loadAndApply();
+        }, { once: true });
+      } else {
+        applyLifetimeColumn();
+        observeTableChanges();
+        loadAndApply();
+      }
+    })();
+
     const DEFAULT_COMP_MAP = {
       "ENGINE": "ENGINE",
       "ENGINE FRONT": "ENGINE FRONT",
@@ -1350,9 +1666,9 @@
     };
 
     let customCompMap = { ...DEFAULT_COMP_MAP };
-    let rawSamples = [];      // array of normalized objects
-    let filteredSamples = []; // filtered sample rows
-    let equipSummaryRows = []; // aggregated per Unit + Component
+    let rawSamples = [];
+    let filteredSamples = [];
+    let equipSummaryRows = [];
     let equipPage = 1;
     let dbPage = 1;
     const PAGE_SIZE = 50;
