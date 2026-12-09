@@ -276,12 +276,12 @@
     }
 
     .canvas-wrap-bar {
-      height: 215px;
+      height: 225px;
       position: relative;
     }
 
     .canvas-wrap-donut {
-      height: 215px;
+      height: 225px;
       position: relative;
     }
 
@@ -1678,6 +1678,75 @@
     let contamChart = null;
     let condChart = null;
 
+    // Plugin custom untuk menampilkan nilai BOLD langsung pada Bar Chart Pareto & Donut Chart
+    const paretoBarValuePlugin = {
+      id: 'paretoBarValuePlugin',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data) return;
+        ctx.save();
+        ctx.font = 'bold 12px "Segoe UI", Calibri, Arial, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        meta.data.forEach((bar, index) => {
+          const val = chart.data.datasets[0].data[index];
+          if (val !== null && val !== undefined) {
+            ctx.fillText(Number(val).toLocaleString('id-ID'), bar.x, bar.y - 4);
+          }
+        });
+        ctx.restore();
+      }
+    };
+
+    const donutValuePlugin = {
+      id: 'donutValuePlugin',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        const dataset = chart.data.datasets[0];
+        if (!meta || !meta.data || !dataset) return;
+
+        const values = dataset.data.map(v => Number(v) || 0);
+        const total = values.reduce((a, b) => a + b, 0);
+
+        ctx.save();
+        // 1. Tampilkan angka BOLD pada setiap irisan donut yang cukup lebar
+        ctx.font = 'bold 12px "Segoe UI", Calibri, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        meta.data.forEach((arc, idx) => {
+          const val = values[idx];
+          if (val <= 0 || total <= 0) return;
+          const pct = val / total;
+          if (pct < 0.05) return;
+          const pos = arc.tooltipPosition();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.55)';
+          ctx.shadowBlur = 3;
+          ctx.fillText(val.toLocaleString('id-ID'), pos.x, pos.y);
+        });
+
+        // 2. Tampilkan TOTAL KESELURUHAN BOLD di tengah lubang Donut
+        if (meta.data.length > 0) {
+          const centerX = meta.data[0].x;
+          const centerY = meta.data[0].y;
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 10px "Segoe UI", Calibri, Arial, sans-serif';
+          ctx.fillText('TOTAL', centerX, centerY - 10);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 16px "Segoe UI", Calibri, Arial, sans-serif';
+          ctx.fillText(total.toLocaleString('id-ID'), centerX, centerY + 7);
+        }
+
+        ctx.restore();
+      }
+    };
+
     function showToast(msg) {
       const el = document.getElementById('toastBox');
       el.textContent = msg;
@@ -1719,7 +1788,6 @@
       return 'U';
     }
 
-    // Kembalikan 1 kategori temuan utama per sampel agar total batang Pareto persis sama dengan angka Donut
     function inferProblemFromRow(rowObj) {
       if (rowObj.code === 'N') return 'Normal';
 
@@ -1727,7 +1795,6 @@
       const isMatchLevel = (v) => targetLevel.includes(String(v || '').trim().toUpperCase());
       const isAnyFlagged = (v) => ['1', '1.0', '2', '2.0', 'C', 'X'].includes(String(v || '').trim().toUpperCase());
 
-      // Prioritaskan parameter yang sesuai tingkat keparahan sampel (X dulu jika X)
       if (isMatchLevel(rowObj.PQIndexStatus) || isMatchLevel(rowObj['PQ-90Status'])) return 'High PQ Index';
       if (['IronStatus','CopperStatus','AluminiumStatus','ChromiumStatus','LeadStatus','TinStatus'].some(k => isMatchLevel(rowObj[k]))) return 'Wear Metals (Fe/Cu/Al)';
       if (isMatchLevel(rowObj.SiliconStatus)) return 'High Silica';
@@ -1736,7 +1803,6 @@
       if (isMatchLevel(rowObj.SootStatus)) return 'High Soot';
       if (isMatchLevel(rowObj.ViscosityAt40CStatus) || isMatchLevel(rowObj.ViscosityAt100CStatus)) return 'Viscosity Low/High';
 
-      // Fallback cek flag mana pun yang aktif
       if (isAnyFlagged(rowObj.PQIndexStatus) || isAnyFlagged(rowObj['PQ-90Status'])) return 'High PQ Index';
       if (['IronStatus','CopperStatus','AluminiumStatus','ChromiumStatus','LeadStatus','TinStatus'].some(k => isAnyFlagged(rowObj[k]))) return 'Wear Metals (Fe/Cu/Al)';
       if (isAnyFlagged(rowObj.SiliconStatus)) return 'High Silica';
@@ -1745,7 +1811,6 @@
       if (isAnyFlagged(rowObj.SootStatus)) return 'High Soot';
       if (isAnyFlagged(rowObj.ViscosityAt40CStatus) || isAnyFlagged(rowObj.ViscosityAt100CStatus)) return 'Viscosity Low/High';
 
-      // Fallback dari teks Diagnosis
       const diag = String(rowObj.Diagnosis || '').toLowerCase();
       if (diag.includes('pq') || diag.includes('debris') || diag.includes('gram')) return 'High PQ Index';
       if (diag.includes('wear') || diag.includes('keausan') || diag.includes('bearing') || diag.includes('gear')) return 'Wear Metals (Fe/Cu/Al)';
@@ -1823,7 +1888,6 @@
       const code = document.getElementById('filterCode').value;
       const prob = document.getElementById('filterProblem').value;
 
-      // 1. Saring berdasarkan unit, model, komponen, dan pencarian teks (tanpa membuang riwayat sampel lama)
       const baseSamples = rawSamples.filter(r => {
         if (m !== 'ALL' && r.model !== m) return false;
         if (c !== 'ALL' && r.comp !== c) return false;
@@ -1834,18 +1898,15 @@
         return true;
       });
 
-      // 2. Hitung status & hasil sampel paling terakhir per Unit x Komponen
       filteredSamples = baseSamples;
       buildEquipmentSummary();
 
-      // 3. Terapkan filter Status (X/C/N) dan Jenis Problem pada SAMPEL PALING TERBARU
       equipSummaryRows = equipSummaryRows.filter(eq => {
         if (code !== 'ALL' && eq.lastCode !== code) return false;
         if (prob !== 'ALL' && String(eq.lastResult || '').toLowerCase() !== prob.toLowerCase()) return false;
         return true;
       });
 
-      // 4. Sinkronkan daftar sampel terfilter sesuai pasangan Unit x Komponen yang lolos filter
       const allowedKeys = new Set(equipSummaryRows.map(eq => `${eq.unit}||${eq.comp}`));
       filteredSamples = baseSamples.filter(r => allowedKeys.has(`${r.unit}||${r.comp}`));
 
@@ -1910,7 +1971,6 @@
       const uniqueUnits = new Set(filteredSamples.map(r => r.unit)).size;
       const uniqueCleanComps = new Set(filteredSamples.map(r => r.comp)).size;
 
-      // Hitung status (X, C, N) dari SAMPEL PALING TERBARU per Unit x Komponen
       let cntX = 0, cntC = 0, cntN = 0;
       equipSummaryRows.forEach(r => {
         if (r.lastCode === 'X') cntX++;
@@ -1926,7 +1986,6 @@
       document.getElementById('kpiNormal').textContent = cntN.toLocaleString('id-ID');
       document.getElementById('kpiCleanComps').textContent = uniqueCleanComps.toLocaleString('id-ID');
 
-      // Perbarui judul & subjudul Problem Pareto sesuai irisan Donut yang sedang aktif
       const activeCode = document.getElementById('filterCode').value;
       const codeLabelMap = {
         'X': `Critical (X) — Total ${equipSummaryRows.length.toLocaleString('id-ID')} Unit x Komponen`,
@@ -1937,7 +1996,6 @@
         ? `Problem Pareto — ${codeLabelMap[activeCode]}`
         : `Problem Pareto (Sampel Terbaru — Total ${equipSummaryRows.length.toLocaleString('id-ID')})`;
 
-      // PROBLEM PARETO: 1 kategori per Unit x Komponen dari sampel paling terbaru (total batang = total equipSummaryRows)
       const probCounts = new Map();
       equipSummaryRows.forEach(r => {
         const key = String(r.lastResult || 'Normal').trim();
@@ -1955,6 +2013,7 @@
       const ctxBar = document.getElementById('paretoBarChart').getContext('2d');
       paretoChart = new Chart(ctxBar, {
         type: 'bar',
+        plugins: [paretoBarValuePlugin],
         data: {
           labels: paretoLabels,
           datasets: [{
@@ -1969,6 +2028,9 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: { top: 22 }
+          },
           onClick: (_, elements) => {
             if (elements && elements.length > 0) {
               const idx = elements[0].index;
@@ -1992,11 +2054,12 @@
           },
           scales: {
             x: {
-              ticks: { font: { size: 10.5 }, color: '#1e293b' },
+              ticks: { font: { size: 10.5, weight: 'bold' }, color: '#1e293b' },
               grid: { display: false }
             },
             y: {
               beginAtZero: true,
+              grace: '12%',
               ticks: { font: { size: 10.5 }, color: '#475569' },
               grid: { color: '#e2e8f0' }
             }
@@ -2004,11 +2067,11 @@
         }
       });
 
-      // SEVERITY DISTRIBUTION: Hitung dari SAMPEL PALING TERBARU per Unit x Komponen (cntN, cntC, cntX)
       if (severityChart) severityChart.destroy();
       const ctxDonut = document.getElementById('severityDonutChart').getContext('2d');
       severityChart = new Chart(ctxDonut, {
         type: 'doughnut',
+        plugins: [donutValuePlugin],
         data: {
           labels: [
             `Normal (N): ${cntN.toLocaleString('id-ID')}`,
@@ -2025,7 +2088,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '56%',
+          cutout: '54%',
           onClick: (_, elements) => {
             if (elements && elements.length > 0) {
               const idx = elements[0].index;
@@ -2044,7 +2107,7 @@
           plugins: {
             legend: {
               position: 'right',
-              labels: { font: { size: 11 }, boxWidth: 12, color: '#1e293b' }
+              labels: { font: { size: 11.5, weight: 'bold' }, boxWidth: 13, color: '#0f172a' }
             }
           }
         }
