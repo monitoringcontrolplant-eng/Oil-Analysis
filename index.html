@@ -705,15 +705,15 @@
       <!-- Top Charts: Problem Pareto + Severity Donut (SAMPEL PALING TERBARU PER UNIT X KOMPONEN) -->
       <div class="top-charts-grid">
         <div class="chart-box">
-          <div class="chart-title">Problem Pareto (Sampel Terbaru)</div>
-          <div class="chart-hint">Berdasarkan hasil sampel paling terakhir per Unit x Komponen (klik batang untuk filter)</div>
+          <div class="chart-title" id="paretoChartTitle">Problem Pareto (Sampel Terbaru)</div>
+          <div class="chart-hint" id="paretoChartHint">Berdasarkan hasil sampel paling terakhir per Unit x Komponen (klik batang untuk filter)</div>
           <div class="canvas-wrap-bar">
             <canvas id="paretoBarChart"></canvas>
           </div>
         </div>
         <div class="chart-box">
           <div class="chart-title">Severity Distribution (Sampel Terbaru)</div>
-          <div class="chart-hint">Komposisi kode kondisi sampel paling terakhir (X / C / N) — klik warna untuk filter tabel</div>
+          <div class="chart-hint">Komposisi kode kondisi sampel paling terakhir (X / C / N) — klik warna untuk filter Pareto &amp; tabel</div>
           <div class="canvas-wrap-donut">
             <canvas id="severityDonutChart"></canvas>
           </div>
@@ -1249,7 +1249,6 @@
     (function initSimpleLifetimeColumn() {
       const LIFETIME_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSsuPX-WrhrMBJFe5YYArzTTQjKgQiH6Nk8s9lV4zd_hfwWe3kcG7IktzF27BFOpHxGLqIf-tchs_b1/pub?gid=0&single=true&output=csv';
 
-      // Kolom B = index 1 (C/N), Kolom C = index 2 (COMPONENT), Kolom D = index 3 (LIFETIME)
       const COL_CN = 1;
       const COL_COMP = 2;
       const COL_LIFE = 3;
@@ -1398,7 +1397,7 @@
 
         let axle = '';
         if (isDongfeng) {
-          if (hasA2) return null; // A2 pada DT Dongfeng di-skip dulu
+          if (hasA2) return null;
           if (hasA3) axle = 'FRONT';
           else if (hasA4) axle = 'REAR';
         } else {
@@ -1720,30 +1719,43 @@
       return 'U';
     }
 
+    // Kembalikan 1 kategori temuan utama per sampel agar total batang Pareto persis sama dengan angka Donut
     function inferProblemFromRow(rowObj) {
-      const probs = [];
-      const isFlagged = (v) => ['1', '1.0', '2', '2.0', 'C', 'X'].includes(String(v || '').trim().toUpperCase());
-      if (isFlagged(rowObj.SiliconStatus)) probs.push('High Silica');
-      if (isFlagged(rowObj.PQIndexStatus) || isFlagged(rowObj['PQ-90Status'])) probs.push('High PQ Index');
-      if (isFlagged(rowObj['fuel dilutionStatus'])) probs.push('Fuel Dilution');
-      if (isFlagged(rowObj.SootStatus)) probs.push('High Soot');
-      if (isFlagged(rowObj.ViscosityAt40CStatus) || isFlagged(rowObj.ViscosityAt100CStatus)) probs.push('Viscosity Low/High');
-      if (isFlagged(rowObj.SodiumStatus) || isFlagged(rowObj.GlycolStatus) || isFlagged(rowObj.WaterStatus)) probs.push('Water / Coolant / Na');
-      if (['IronStatus','CopperStatus','AluminiumStatus','ChromiumStatus','LeadStatus','TinStatus'].some(k => isFlagged(rowObj[k]))) {
-        probs.push('Wear Metals (Fe/Cu/Al)');
-      }
-      if (probs.length === 0) {
-        const diag = String(rowObj.Diagnosis || '').toLowerCase();
-        if (diag.includes('silica') || diag.includes('debu') || diag.includes('dirt') || diag.includes('air cleaner')) probs.push('High Silica');
-        else if (diag.includes('fuel') || diag.includes('encer') || diag.includes('viskositas') || diag.includes('visco')) probs.push('Viscosity / Fuel');
-        else if (diag.includes('soot') || diag.includes('jelaga')) probs.push('High Soot');
-        else if (diag.includes('pq') || diag.includes('debris') || diag.includes('gram')) probs.push('High PQ Index');
-        else if (diag.includes('water') || diag.includes('air ') || diag.includes('keruh') || diag.includes('sodium')) probs.push('Water / Coolant / Na');
-        else if (diag.includes('wear') || diag.includes('keausan') || diag.includes('bearing') || diag.includes('gear')) probs.push('Wear Metals (Fe/Cu/Al)');
-        else if (rowObj.code === 'N') probs.push('Normal');
-        else probs.push('Abnormal (Other)');
-      }
-      return probs.slice(0, 2).join(', ');
+      if (rowObj.code === 'N') return 'Normal';
+
+      const targetLevel = rowObj.code === 'X' ? ['2', '2.0', 'X'] : ['1', '1.0', 'C', '2', '2.0', 'X'];
+      const isMatchLevel = (v) => targetLevel.includes(String(v || '').trim().toUpperCase());
+      const isAnyFlagged = (v) => ['1', '1.0', '2', '2.0', 'C', 'X'].includes(String(v || '').trim().toUpperCase());
+
+      // Prioritaskan parameter yang sesuai tingkat keparahan sampel (X dulu jika X)
+      if (isMatchLevel(rowObj.PQIndexStatus) || isMatchLevel(rowObj['PQ-90Status'])) return 'High PQ Index';
+      if (['IronStatus','CopperStatus','AluminiumStatus','ChromiumStatus','LeadStatus','TinStatus'].some(k => isMatchLevel(rowObj[k]))) return 'Wear Metals (Fe/Cu/Al)';
+      if (isMatchLevel(rowObj.SiliconStatus)) return 'High Silica';
+      if (isMatchLevel(rowObj.SodiumStatus) || isMatchLevel(rowObj.GlycolStatus) || isMatchLevel(rowObj.WaterStatus)) return 'Water / Coolant / Na';
+      if (isMatchLevel(rowObj['fuel dilutionStatus'])) return 'Fuel Dilution';
+      if (isMatchLevel(rowObj.SootStatus)) return 'High Soot';
+      if (isMatchLevel(rowObj.ViscosityAt40CStatus) || isMatchLevel(rowObj.ViscosityAt100CStatus)) return 'Viscosity Low/High';
+
+      // Fallback cek flag mana pun yang aktif
+      if (isAnyFlagged(rowObj.PQIndexStatus) || isAnyFlagged(rowObj['PQ-90Status'])) return 'High PQ Index';
+      if (['IronStatus','CopperStatus','AluminiumStatus','ChromiumStatus','LeadStatus','TinStatus'].some(k => isAnyFlagged(rowObj[k]))) return 'Wear Metals (Fe/Cu/Al)';
+      if (isAnyFlagged(rowObj.SiliconStatus)) return 'High Silica';
+      if (isAnyFlagged(rowObj.SodiumStatus) || isAnyFlagged(rowObj.GlycolStatus) || isAnyFlagged(rowObj.WaterStatus)) return 'Water / Coolant / Na';
+      if (isAnyFlagged(rowObj['fuel dilutionStatus'])) return 'Fuel Dilution';
+      if (isAnyFlagged(rowObj.SootStatus)) return 'High Soot';
+      if (isAnyFlagged(rowObj.ViscosityAt40CStatus) || isAnyFlagged(rowObj.ViscosityAt100CStatus)) return 'Viscosity Low/High';
+
+      // Fallback dari teks Diagnosis
+      const diag = String(rowObj.Diagnosis || '').toLowerCase();
+      if (diag.includes('pq') || diag.includes('debris') || diag.includes('gram')) return 'High PQ Index';
+      if (diag.includes('wear') || diag.includes('keausan') || diag.includes('bearing') || diag.includes('gear')) return 'Wear Metals (Fe/Cu/Al)';
+      if (diag.includes('silica') || diag.includes('debu') || diag.includes('dirt') || diag.includes('air cleaner')) return 'High Silica';
+      if (diag.includes('water') || diag.includes('air ') || diag.includes('keruh') || diag.includes('sodium') || diag.includes('coolant')) return 'Water / Coolant / Na';
+      if (diag.includes('fuel') || diag.includes('solar')) return 'Fuel Dilution';
+      if (diag.includes('soot') || diag.includes('jelaga')) return 'High Soot';
+      if (diag.includes('encer') || diag.includes('viskositas') || diag.includes('visco')) return 'Viscosity Low/High';
+
+      return 'Abnormal (Other)';
     }
 
     function parseDateDDMMYYYY(dStr) {
@@ -1783,11 +1795,7 @@
 
       const models = [...new Set(rawSamples.map(r => r.model).filter(Boolean))].sort();
       const comps = [...new Set(rawSamples.map(r => r.comp).filter(Boolean))].sort();
-      const probSet = new Set();
-      rawSamples.forEach(r => {
-        String(r.problem || '').split(',').map(s => s.trim()).filter(Boolean).forEach(p => probSet.add(p));
-      });
-      const probs = [...probSet].sort();
+      const probs = [...new Set(rawSamples.map(r => r.problem).filter(Boolean))].sort();
 
       modelSel.innerHTML = '<option value="ALL">Semua Model (' + models.length + ')</option>' +
         models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
@@ -1833,7 +1841,7 @@
       // 3. Terapkan filter Status (X/C/N) dan Jenis Problem pada SAMPEL PALING TERBARU
       equipSummaryRows = equipSummaryRows.filter(eq => {
         if (code !== 'ALL' && eq.lastCode !== code) return false;
-        if (prob !== 'ALL' && !String(eq.lastResult || '').toLowerCase().includes(prob.toLowerCase())) return false;
+        if (prob !== 'ALL' && String(eq.lastResult || '').toLowerCase() !== prob.toLowerCase()) return false;
         return true;
       });
 
@@ -1879,7 +1887,7 @@
           code1: p1 ? p1.code : '-',
           code2: p2 ? p2.code : '-',
           code3: p3 ? p3.code : '-',
-          lastResult: last.problem || (last.code === 'N' ? 'Normal' : 'Abnormal'),
+          lastResult: last.problem || (last.code === 'N' ? 'Normal' : 'Abnormal (Other)'),
           prevResult1: p1 ? (p1.problem || '-') : '-',
           prevResult2: p2 ? (p2.problem || '-') : '-',
           sampleCount: n
@@ -1918,18 +1926,30 @@
       document.getElementById('kpiNormal').textContent = cntN.toLocaleString('id-ID');
       document.getElementById('kpiCleanComps').textContent = uniqueCleanComps.toLocaleString('id-ID');
 
-      // PROBLEM PARETO: Hitung dari SAMPEL PALING TERBARU per Unit x Komponen (equipSummaryRows)
+      // Perbarui judul & subjudul Problem Pareto sesuai irisan Donut yang sedang aktif
+      const activeCode = document.getElementById('filterCode').value;
+      const codeLabelMap = {
+        'X': `Critical (X) — Total ${equipSummaryRows.length.toLocaleString('id-ID')} Unit x Komponen`,
+        'C': `Caution (C) — Total ${equipSummaryRows.length.toLocaleString('id-ID')} Unit x Komponen`,
+        'N': `Normal (N) — Total ${equipSummaryRows.length.toLocaleString('id-ID')} Unit x Komponen`
+      };
+      document.getElementById('paretoChartTitle').textContent = activeCode !== 'ALL'
+        ? `Problem Pareto — ${codeLabelMap[activeCode]}`
+        : `Problem Pareto (Sampel Terbaru — Total ${equipSummaryRows.length.toLocaleString('id-ID')})`;
+
+      // PROBLEM PARETO: 1 kategori per Unit x Komponen dari sampel paling terbaru (total batang = total equipSummaryRows)
       const probCounts = new Map();
       equipSummaryRows.forEach(r => {
-        const parts = String(r.lastResult || 'Normal').split(',').map(s => s.trim()).filter(Boolean);
-        parts.forEach(p => {
-          probCounts.set(p, (probCounts.get(p) || 0) + 1);
-        });
+        const key = String(r.lastResult || 'Normal').trim();
+        probCounts.set(key, (probCounts.get(key) || 0) + 1);
       });
 
-      const sortedProbs = [...probCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const sortedProbs = [...probCounts.entries()].sort((a, b) => b[1] - a[1]);
       const paretoLabels = sortedProbs.map(x => x[0]);
       const paretoValues = sortedProbs.map(x => x[1]);
+
+      const barColor = activeCode === 'X' ? '#ef4444' : activeCode === 'C' ? '#f59e0b' : activeCode === 'N' ? '#4ea72e' : '#5b9bd5';
+      const barBorder = activeCode === 'X' ? '#b91c1c' : activeCode === 'C' ? '#d97706' : activeCode === 'N' ? '#15803d' : '#3b76ab';
 
       if (paretoChart) paretoChart.destroy();
       const ctxBar = document.getElementById('paretoBarChart').getContext('2d');
@@ -1938,10 +1958,10 @@
         data: {
           labels: paretoLabels,
           datasets: [{
-            label: 'Jumlah Unit x Komponen (Sampel Terbaru)',
+            label: 'Unit x Komponen (Sampel Terbaru)',
             data: paretoValues,
-            backgroundColor: '#5b9bd5',
-            borderColor: '#3b76ab',
+            backgroundColor: barColor,
+            borderColor: barBorder,
             borderWidth: 1,
             barPercentage: 0.52
           }]
@@ -1964,7 +1984,11 @@
           },
           plugins: {
             legend: { display: false },
-            tooltip: { enabled: true }
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.parsed.y.toLocaleString('id-ID')} Unit x Komponen`
+              }
+            }
           },
           scales: {
             x: {
@@ -2006,10 +2030,12 @@
             if (elements && elements.length > 0) {
               const idx = elements[0].index;
               const codeSel = document.getElementById('filterCode');
+              const probSel = document.getElementById('filterProblem');
               const targetCodes = ['N', 'C', 'X'];
               const clickedCode = targetCodes[idx];
               if (codeSel && clickedCode) {
                 codeSel.value = (codeSel.value === clickedCode) ? 'ALL' : clickedCode;
+                if (probSel) probSel.value = 'ALL';
                 applyFilters();
                 showToast(`Filter status: ${codeSel.value}`);
               }
