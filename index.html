@@ -25,10 +25,6 @@
       --code-c-bg: #fef3c7;
       --code-x: #ef4444;
       --code-x-bg: #fee2e2;
-      --donut-a: #3b82f6;
-      --donut-b: #f97316;
-      --donut-c: #94a3b8;
-      --donut-x: #eab308;
     }
 
     * {
@@ -52,7 +48,6 @@
       box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
     }
 
-    /* Top utility & filter bar */
     .top-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -102,32 +97,14 @@
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease;
     }
 
-    .btn:hover {
-      background: #475569;
-    }
+    .btn:hover { background: #475569; }
+    .btn-primary { background: #2563eb; border-color: #3b82f6; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #15803d; border-color: #22c55e; }
+    .btn-success:hover { background: #166534; }
 
-    .btn-primary {
-      background: #2563eb;
-      border-color: #3b82f6;
-    }
-
-    .btn-primary:hover {
-      background: #1d4ed8;
-    }
-
-    .btn-success {
-      background: #15803d;
-      border-color: #22c55e;
-    }
-
-    .btn-success:hover {
-      background: #166534;
-    }
-
-    /* Filter Panel */
     .filter-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -181,11 +158,8 @@
       cursor: pointer;
     }
 
-    .btn-reset:hover {
-      background: #e2e8f0;
-    }
+    .btn-reset:hover { background: #e2e8f0; }
 
-    /* Banner Title */
     .report-banner {
       background: var(--header-banner);
       color: #ffffff;
@@ -213,28 +187,11 @@
       justify-content: center;
     }
 
-    .kpi-cell:last-child {
-      border-right: none;
-    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-label { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 15px; font-weight: 700; margin-top: 1px; }
+    .kpi-sub { font-size: 10px; color: var(--muted); }
 
-    .kpi-label {
-      font-size: 10.5px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .kpi-val {
-      font-size: 15px;
-      font-weight: 700;
-      margin-top: 1px;
-    }
-
-    .kpi-sub {
-      font-size: 10px;
-      color: var(--muted);
-    }
-
-    /* Pareto & Donut Grid */
     .top-charts-grid {
       display: grid;
       grid-template-columns: 1.85fr 1fr;
@@ -245,9 +202,7 @@
     }
 
     @media (max-width: 980px) {
-      .top-charts-grid {
-        grid-template-columns: 1fr;
-      }
+      .top-charts-grid { grid-template-columns: 1fr; }
     }
 
     .chart-box {
@@ -275,17 +230,12 @@
       margin-bottom: 6px;
     }
 
-    .canvas-wrap-bar {
-      height: 225px;
-      position: relative;
-    }
-
+    .canvas-wrap-bar,
     .canvas-wrap-donut {
       height: 225px;
       position: relative;
     }
 
-    /* Section Header */
     .section-bar {
       background: #e2e8f0;
       color: #0f172a;
@@ -301,7 +251,6 @@
       gap: 6px;
     }
 
-    /* Excel-style Grid Table */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -336,13 +285,8 @@
       vertical-align: middle;
     }
 
-    table.excel-grid tbody tr:nth-child(even) {
-      background: #f8fafc;
-    }
-
-    table.excel-grid tbody tr:hover {
-      background: #eff6ff;
-    }
+    table.excel-grid tbody tr:nth-child(even) { background: #f8fafc; }
+    table.excel-grid tbody tr:hover { background: #eff6ff; }
 
     .unit-link {
       color: #1d4ed8;
@@ -371,7 +315,6 @@
     .cell-x { background: var(--code-x-bg); color: #7f1d1d; font-weight: 700; }
     .cell-n { background: #f0fdf4; color: #166534; }
 
-    /* Pagination */
     .pager-bar {
       display: flex;
       flex-wrap: wrap;
@@ -384,11 +327,7 @@
       font-size: 11.5px;
     }
 
-    .pager-btns {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-    }
+    .pager-btns { display: flex; gap: 5px; align-items: center; }
 
     .pager-btn {
       padding: 3px 8px;
@@ -400,16 +339,9 @@
       font-weight: 600;
     }
 
-    .pager-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Trend & Component Mapper Sections */
-    .trend-panel {
-      padding: 10px 12px;
-      background: #ffffff;
-    }
+    .trend-panel { padding: 10px 12px; background: #ffffff; }
 
     .trend-controls {
       display: flex;
@@ -430,12 +362,8 @@
       margin-bottom: 10px;
     }
 
-    .trend-canvas-wrap {
-      height: 195px;
-      position: relative;
-    }
+    .trend-canvas-wrap { height: 195px; position: relative; }
 
-    /* Excel-style bottom sheet tabs */
     .sheet-tabs-bar {
       position: fixed;
       bottom: 0;
@@ -460,7 +388,6 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
     }
 
     .sheet-tab.active,
@@ -470,9 +397,7 @@
       border-bottom-color: #ffffff;
     }
 
-    .hidden-section {
-      display: none;
-    }
+    .hidden-section { display: none; }
 
     .toast {
       position: fixed;
@@ -489,7 +414,6 @@
       display: none;
     }
 
-    /* Panel Panduan Tunggal di Sisi Kiri (Sejajar dengan Header SOS MONITOR) */
     .side-guide {
       position: fixed;
       top: 10px;
@@ -507,6 +431,7 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
       z-index: 20;
     }
+
     .side-guide h4 {
       margin: 0 0 8px;
       padding-bottom: 5px;
@@ -516,25 +441,25 @@
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
+
     .side-guide .item {
       margin-bottom: 9px;
       padding-bottom: 7px;
       border-bottom: 1px dashed #e5e7eb;
     }
+
     .side-guide .item:last-child {
       margin-bottom: 0;
       padding-bottom: 0;
       border-bottom: none;
     }
+
     .side-guide .item b { color: #0f172a; }
     .side-guide .sub { margin: 3px 0 0 12px; padding: 0; color: #475569; }
     .side-guide .sub li { margin-bottom: 3px; }
 
     @media (min-width: 1380px) {
-      body {
-        padding-left: 265px;
-        padding-right: 10px;
-      }
+      body { padding-left: 265px; padding-right: 10px; }
     }
     @media (max-width: 1379px) {
       .side-guide { display: none; }
@@ -544,10 +469,8 @@
 <body>
   <div class="toast" id="toastBox"></div>
 
-  <!-- Panel Panduan Parameter SOS di Sisi Kiri -->
   <aside class="side-guide" aria-label="Panduan Parameter SOS">
     <h4>Panduan Parameter SOS</h4>
-
     <div class="item">
       <b>Wear Metals (Logam Keausan)</b><br>
       Serbuk logam halus akibat gesekan komponen dalam. Makin tinggi = keausan makin besar.
@@ -559,12 +482,10 @@
         <li><b>Cr (Krom):</b> Keausan <i>ring</i> piston atau batang hidrolik.</li>
       </ul>
     </div>
-
     <div class="item">
       <b>PQ Index (Serpihan Besi Kasar)</b><br>
       Mengukur total partikel besi berukuran besar yang tidak terbaca tes <b>Fe</b> biasa. Nilai tinggi tanda ada komponen mulai rontok/<i>spalling</i>.
     </div>
-
     <div class="item">
       <b>Contaminants (Kotoran Luar)</b><br>
       Zat asing dari luar yang mencemari oli dan mempercepat kerusakan.
@@ -575,20 +496,18 @@
         <li><b>Water / Glycol:</b> Kontaminasi air atau cairan radiator yang memicu karat.</li>
       </ul>
     </div>
-
     <div class="item">
       <b>Kondisi &amp; Aditif Oli</b>
       <ul class="sub">
-        <li><b>Visco @ 40°C / 100°C:</b> Kekentalan oli (terlalu encer/kental = pelumasan buruk).</li>
-        <li><b>Soot (Jelaga):</b> Sisa pembakaran mesin yang mengentalkan oli.</li>
-        <li><b>TBN / TAN:</b> Cadangan penetral asam (TBN) &amp; tingkat keasaman oli (TAN).</li>
-        <li><b>Additives (Zn, Ca, P, Mo):</b> Zat pelindung anti-aus bawaan oli baru.</li>
+        <li><b>Visco @ 40°C / 100°C:</b> Kekentalan oli.</li>
+        <li><b>Soot (Jelaga):</b> Sisa pembakaran mesin.</li>
+        <li><b>TBN / TAN:</b> Cadangan penetral asam &amp; tingkat keasaman oli.</li>
+        <li><b>Additives (Zn, Ca, P, Mo):</b> Zat pelindung anti-aus bawaan oli.</li>
       </ul>
     </div>
   </aside>
 
   <div class="sheet-container">
-    <!-- Top Bar -->
     <div class="top-toolbar">
       <div class="brand-tag">
         <span class="brand-pill">SOS MONITOR</span>
@@ -605,7 +524,6 @@
       </div>
     </div>
 
-    <!-- Multi-Filter Bar -->
     <div class="filter-bar">
       <div class="filter-group">
         <label for="filterSearch">Cari Unit / Model / Komponen</label>
@@ -643,12 +561,11 @@
       </div>
     </div>
 
-    <!-- Component Normalization Editor (Collapsible) -->
     <div id="mapperPanel" class="hidden-section" style="padding:10px 12px; background:#fffbeb; border-bottom:1px solid #f59e0b;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <div>
           <strong>Sistem Perapihan Nama Komponen Otomatis:</strong>
-          <span style="color:#475569;">Menggabungkan typo, spasi ganda, singkatan posisi (FR/RR/CT/LH/RH), serta memisahkan sampel fuel. Kamu bisa tambah aturan mapping kustom lalu klik Terapkan.</span>
+          <span style="color:#475569;">Menggabungkan typo, spasi ganda, singkatan posisi (FR/RR/CT/LH/RH), serta memisahkan sampel fuel.</span>
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-primary" id="applyCustomRuleBtn" type="button">Terapkan Aturan</button>
@@ -663,11 +580,9 @@
       <div id="mappingSummaryList" style="max-height:130px; overflow-y:auto; font-size:11px; background:#fff; border:1px solid #e2e8f0; padding:6px 8px; border-radius:3px;"></div>
     </div>
 
-    <!-- MAIN TAB: SOS PARETO & EQUIPMENT HEALTH -->
     <div id="tab-pareto">
       <div class="report-banner">Equipment Health Report - Condition Monitoring</div>
 
-      <!-- KPI Summary Strip -->
       <div class="kpi-strip">
         <div class="kpi-cell">
           <span class="kpi-label">Total Sampel Terfilter</span>
@@ -697,11 +612,10 @@
         <div class="kpi-cell">
           <span class="kpi-label">Komponen Baku Aktif</span>
           <span class="kpi-val" id="kpiCleanComps">-</span>
-          <span class="kpi-sub">Dari 90 variasi nama mentah</span>
+          <span class="kpi-sub">Nama komponen standar</span>
         </div>
       </div>
 
-      <!-- Top Charts: Problem Pareto + Severity Donut (SAMPEL PALING TERBARU PER UNIT X KOMPONEN) -->
       <div class="top-charts-grid">
         <div class="chart-box">
           <div class="chart-title" id="paretoChartTitle">Problem Pareto (Sampel Terbaru)</div>
@@ -719,7 +633,6 @@
         </div>
       </div>
 
-      <!-- Equipment List - Component Health Status Table -->
       <div class="section-bar">
         <span>EQUIPMENT LIST - COMPONENT HEALTH STATUS (Klik Unit Number untuk buka SOS Trend)</span>
         <span id="equipTableCountInfo" style="font-weight:600; color:#334155;">-</span>
@@ -729,8 +642,10 @@
           <thead>
             <tr>
               <th>Unit Number</th>
+              <th>C/N</th>
               <th>Model</th>
               <th>Component (Cleaned)</th>
+              <th>Lifetime</th>
               <th>Last Sample</th>
               <th>Last SMU</th>
               <th>Oil Hrs</th>
@@ -759,7 +674,6 @@
       </div>
     </div>
 
-    <!-- DATABASE TAB: OIL ANALYSIS MONITORING -->
     <div id="tab-database" class="hidden-section">
       <div class="report-banner">Oil Analysis Monitoring - Database Log</div>
       <div class="section-bar">
@@ -773,6 +687,7 @@
               <th>Sample Date</th>
               <th>Sample No</th>
               <th>Unit Number</th>
+              <th>C/N</th>
               <th>Model</th>
               <th>Component (Cleaned)</th>
               <th>Component (Raw)</th>
@@ -804,7 +719,6 @@
       </div>
     </div>
 
-    <!-- SOS TREND TAB: COMPONENT TREND ANALYSIS -->
     <div id="tab-trend" class="hidden-section">
       <div class="report-banner">SOS Trend - Component Parameter History</div>
       <div class="trend-panel">
@@ -861,7 +775,6 @@
       </div>
     </div>
 
-    <!-- DATABASE POPULASI TAB -->
     <div id="tab-populasi" class="hidden-section">
       <div class="report-banner">DATABASE POPULASI UNIT &amp; MONITORING LIFETIME</div>
       <div style="padding:10px 12px; background:#f8fafc; border:1px solid #d0d7de; border-top:none; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -885,7 +798,6 @@
     </div>
   </div>
 
-  <!-- Bottom Sheet Tabs -->
   <div class="sheet-tabs-bar">
     <button class="sheet-tab active" data-tab="tab-pareto" type="button">SOS PARETO</button>
     <button class="sheet-tab" data-tab="tab-database" type="button">DATABASE</button>
@@ -894,718 +806,19 @@
   </div>
 
   <script>
-    (function initDatabasePopulasiTab() {
-      const STORAGE_KEY = 'sos_database_populasi_v1';
-      let popHeaders = [];
-      let popRows = [];
-
-      function parseDelimitedText(text) {
-        const clean = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-        if (!clean.trim()) return { headers: [], rows: [] };
-
-        let inQ = false, commaCount = 0, semiCount = 0, tabCount = 0;
-        for (let i = 0; i < Math.min(clean.length, 2000); i++) {
-          const ch = clean[i];
-          if (ch === '"') inQ = !inQ;
-          else if (!inQ) {
-            if (ch === ',') commaCount++;
-            else if (ch === ';') semiCount++;
-            else if (ch === '\t') tabCount++;
-          }
-        }
-        let sep = ';';
-        if (tabCount > commaCount && tabCount >= semiCount) sep = '\t';
-        else if (commaCount > semiCount) sep = ',';
-
-        const allRows = [];
-        let row = [], cur = '', inQuotes = false;
-        for (let i = 0; i < clean.length; i++) {
-          const ch = clean[i];
-          if (ch === '"') {
-            if (inQuotes && clean[i + 1] === '"') { cur += '"'; i++; }
-            else { inQuotes = !inQuotes; }
-          } else if (ch === sep && !inQuotes) {
-            row.push(cur.replace(/\s+/g, ' ').trim());
-            cur = '';
-          } else if (ch === '\n' && !inQuotes) {
-            row.push(cur.replace(/\s+/g, ' ').trim());
-            allRows.push(row);
-            row = [];
-            cur = '';
-          } else {
-            cur += ch;
-          }
-        }
-        if (cur.length > 0 || row.length > 0) {
-          row.push(cur.replace(/\s+/g, ' ').trim());
-          allRows.push(row);
-        }
-
-        const nonEmptyRows = allRows.filter(r => r.some(cell => cell !== ''));
-        if (!nonEmptyRows.length) return { headers: [], rows: [] };
-
-        let headerIdx = 0;
-        for (let i = 0; i < Math.min(nonEmptyRows.length, 10); i++) {
-          const filled = nonEmptyRows[i].filter(c => c !== '').length;
-          if (filled >= 5) { headerIdx = i; break; }
-        }
-
-        const headers = nonEmptyRows[headerIdx];
-        const rows = nonEmptyRows.slice(headerIdx + 1);
-        return { headers, rows };
-      }
-
-      function renderPopulasiTable() {
-        const thead = document.getElementById('populasiThead');
-        const tbody = document.getElementById('populasiTbody');
-        const info = document.getElementById('populasiStatusInfo');
-        const q = (document.getElementById('populasiSearchInput')?.value || '').toLowerCase().trim();
-        if (!thead || !tbody) return;
-
-        if (!popHeaders.length) {
-          thead.innerHTML = '<tr><th>Silakan upload file CSV / TSV dari Spreadsheet Populasi &amp; Lifetime kamu</th></tr>';
-          tbody.innerHTML = '';
-          if (info) info.textContent = 'Belum ada data populasi di-upload';
-          return;
-        }
-
-        thead.innerHTML = '<tr><th>No</th>' + popHeaders.map(h => `<th>${h || '-'}</th>`).join('') + '</tr>';
-        const filtered = q
-          ? popRows.filter(r => r.some(cell => String(cell || '').toLowerCase().includes(q)))
-          : popRows;
-
-        tbody.innerHTML = filtered.slice(0, 1000).map((r, idx) => {
-          const cells = popHeaders.map((_, cIdx) => `<td>${r[cIdx] !== undefined ? r[cIdx] : ''}</td>`).join('');
-          return `<tr><td>${idx + 1}</td>${cells}</tr>`;
-        }).join('');
-
-        if (info) {
-          info.textContent = `Menampilkan ${filtered.length} dari ${popRows.length} baris populasi`;
-        }
-      }
-
-      function loadSavedPopulasi() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (saved && Array.isArray(saved.headers) && Array.isArray(saved.rows)) {
-            popHeaders = saved.headers;
-            popRows = saved.rows;
-          }
-        } catch (e) {}
-        renderPopulasiTable();
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        loadSavedPopulasi();
-
-        document.querySelectorAll('.sheet-tab').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const target = btn.getAttribute('data-tab');
-            if (target === 'tab-populasi') {
-              document.querySelectorAll('.sheet-tab').forEach(b => b.classList.remove('active'));
-              btn.classList.add('active');
-              ['tab-pareto', 'tab-database', 'tab-trend', 'tab-populasi'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.classList.toggle('hidden-section', id !== 'tab-populasi');
-              });
-            } else {
-              const popEl = document.getElementById('tab-populasi');
-              if (popEl) popEl.classList.add('hidden-section');
-            }
-          });
-        });
-
-        const fileInput = document.getElementById('populasiFileInput');
-        if (fileInput) {
-          fileInput.addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const parsed = parseDelimitedText(String(ev.target.result || ''));
-              if (!parsed.headers.length) {
-                alert('File kosong atau format tidak terbaca. Simpan spreadsheet sebagai CSV terlebih dahulu.');
-                return;
-              }
-              popHeaders = parsed.headers;
-              popRows = parsed.rows;
-              try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ headers: popHeaders, rows: popRows }));
-              } catch (err) {}
-              renderPopulasiTable();
-              if (typeof window._sosRefreshModelsFromPopulasi === 'function') {
-                window._sosRefreshModelsFromPopulasi();
-              }
-            };
-            reader.readAsText(file);
-          });
-        }
-
-        const searchInput = document.getElementById('populasiSearchInput');
-        if (searchInput) searchInput.addEventListener('input', renderPopulasiTable);
-
-        const exportBtn = document.getElementById('populasiExportBtn');
-        if (exportBtn) {
-          exportBtn.addEventListener('click', () => {
-            if (!popHeaders.length) return;
-            const csvLines = [popHeaders, ...popRows].map(row =>
-              row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
-            );
-            const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'Database_Populasi_Unit.csv';
-            a.click();
-          });
-        }
-
-        const clearBtn = document.getElementById('populasiClearBtn');
-        if (clearBtn) {
-          clearBtn.addEventListener('click', () => {
-            if (!confirm('Hapus data populasi dari browser ini?')) return;
-            popHeaders = [];
-            popRows = [];
-            localStorage.removeItem(STORAGE_KEY);
-            renderPopulasiTable();
-          });
-        }
-      });
-
-      (async function loadServerPopulasiIfNeeded() {
-        try {
-          const existing = JSON.parse(localStorage.getItem('sos_database_populasi_v1') || 'null');
-          if (existing && Array.isArray(existing.rows) && existing.rows.length > 0) return;
-
-          const res = await fetch('./populasi.csv?v=' + Date.now());
-          if (!res.ok) return;
-          const csvText = await res.text();
-          if (!csvText.trim()) return;
-
-          const parsed = typeof parseDelimitedText === 'function' ? parseDelimitedText(csvText) : null;
-          if (parsed && parsed.headers && parsed.rows && parsed.rows.length > 0) {
-            localStorage.setItem('sos_database_populasi_v1', JSON.stringify(parsed));
-            loadSavedPopulasi();
-            window.dispatchEvent(new Event('storage'));
-            if (typeof window._sosRefreshModelsFromPopulasi === 'function') {
-              window._sosRefreshModelsFromPopulasi();
-            }
-          }
-        } catch (err) {
-          console.warn('Gagal memuat populasi.csv dari server:', err);
-        }
-      })();
-    })();
-
-    (function initCnMatchEquipmentList() {
-      const STORAGE_KEY = 'sos_database_populasi_v1';
-
-      function normalizeKey(val) {
-        return String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      }
-
-      function buildPopulasiMaps() {
-        const unitToCn = new Map();
-        const cnToUnits = new Map();
-        const unitToModel = new Map();
-        const cnToModel = new Map();
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          if (!saved || !Array.isArray(saved.headers) || !Array.isArray(saved.rows)) {
-            return { unitToCn, cnToUnits, unitToModel, cnToModel };
-          }
-
-          const headers = saved.headers.map(h => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
-          const cnIdx = headers.findIndex(h => h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER');
-          const modelIdx = headers.findIndex(h =>
-            h === 'MODEL' || h === 'UNIT MODEL' || h === 'MODEL UNIT' ||
-            h === 'TYPE' || h === 'MACHINE' || h === 'MACHINE NAME' ||
-            h.includes('MODEL') || h.includes('TYPE UNIT')
-          );
-
-          saved.rows.forEach(row => {
-            const cnVal = cnIdx !== -1 ? String(row[cnIdx] || '').trim() : '';
-            const normCn = cnVal && cnVal !== '-' ? normalizeKey(cnVal) : '';
-            const modelVal = modelIdx !== -1 ? String(row[modelIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
-
-            if (normCn && modelVal && modelVal !== '-') {
-              if (!cnToModel.has(normCn)) cnToModel.set(normCn, modelVal);
-            }
-
-            row.forEach((cellVal, idx) => {
-              if (idx === cnIdx || idx === modelIdx) return;
-              const rawVal = String(cellVal || '').trim();
-              const k = normalizeKey(rawVal);
-              if (k && /^[A-Z]{2,}[0-9]{4,}$/.test(k)) {
-                if (cnVal && cnVal !== '-' && normCn) {
-                  if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
-                  if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
-                  cnToUnits.get(normCn).add(rawVal);
-                }
-                if (modelVal && modelVal !== '-') {
-                  if (!unitToModel.has(k)) unitToModel.set(k, modelVal);
-                }
-              }
-            });
-          });
-        } catch (e) {}
-        return { unitToCn, cnToUnits, unitToModel, cnToModel };
-      }
-
-      window._sosGetCn = function(unitText) {
-        const { unitToCn } = buildPopulasiMaps();
-        const normUnit = normalizeKey(unitText);
-        return (normUnit && unitToCn.get(normUnit)) || '-';
-      };
-
-      window._sosGetModelFromPopulasi = function(unitText, fallbackModel) {
-        const { unitToCn, unitToModel, cnToModel } = buildPopulasiMaps();
-        const normUnit = normalizeKey(unitText);
-        if (normUnit) {
-          if (unitToModel.has(normUnit)) return unitToModel.get(normUnit);
-          const cn = unitToCn.get(normUnit);
-          if (cn) {
-            const normCn = normalizeKey(cn);
-            if (cnToModel.has(normCn)) return cnToModel.get(normCn);
-          }
-        }
-        return fallbackModel || 'UNKNOWN';
-      };
-
-      function syncCnColumn() {
-        const { unitToCn } = buildPopulasiMaps();
-        const tables = [
-          document.querySelector('#tab-pareto table'),
-          document.querySelector('#tab-database table')
-        ].filter(Boolean);
-
-        tables.forEach(table => {
-          const headerRow = table.querySelector('thead tr');
-          if (headerRow) {
-            const ths = Array.from(headerRow.children);
-            const unitColIdx = ths.findIndex(th => {
-              const t = th.textContent.trim().toLowerCase();
-              return t.includes('unit number') || t === 'unit' || t.includes('plant');
-            });
-            const hasCnTh = ths.some(th => th.textContent.replace(/\s+/g, '').toUpperCase() === 'C/N');
-            if (unitColIdx !== -1 && !hasCnTh) {
-              const cnTh = document.createElement('th');
-              cnTh.textContent = 'C/N';
-              cnTh.setAttribute('data-cn-col', '1');
-              ths[unitColIdx].insertAdjacentElement('afterend', cnTh);
-            }
-          }
-
-          const bodyRows = table.querySelectorAll('tbody tr');
-          bodyRows.forEach(tr => {
-            const tds = Array.from(tr.children);
-            if (!tds.length) return;
-            const unitText = tds[0].textContent.trim();
-            const normUnit = normalizeKey(unitText);
-            const matchedCn = (normUnit && unitToCn.get(normUnit)) || '-';
-
-            let cnTd = tr.querySelector('td[data-cn-cell="1"]');
-            if (!cnTd) {
-              cnTd = document.createElement('td');
-              cnTd.setAttribute('data-cn-cell', '1');
-              tds[0].insertAdjacentElement('afterend', cnTd);
-            }
-            cnTd.textContent = matchedCn;
-          });
-        });
-
-        const trendUnitSel = document.getElementById('trendUnitSelect');
-        if (trendUnitSel) {
-          Array.from(trendUnitSel.options).forEach(opt => {
-            if (!opt.value) return;
-            const normOpt = normalizeKey(opt.value);
-            const cn = unitToCn.get(normOpt);
-            if (cn && !opt.textContent.includes(`(${cn})`)) {
-              opt.textContent = `${opt.value} (${cn})`;
-            }
-          });
-        }
-      }
-
-      function bindCnSmartSearch() {
-        const searchInputs = Array.from(document.querySelectorAll('input[type="text"], input[type="search"]')).filter(inp => {
-          if (inp.id === 'populasiSearchInput') return false;
-          const ph = (inp.placeholder || '').toLowerCase();
-          return ph.includes('plantid') || ph.includes('unit') || ph.includes('cari') || ph.includes('model');
-        });
-
-        searchInputs.forEach(inp => {
-          if (inp.dataset.cnBound === '1') return;
-          inp.dataset.cnBound = '1';
-          inp.placeholder = 'Ketik PlantId, C/N, model, atau komponen...';
-
-          let isTranslating = false;
-          const translateCnLive = () => {
-            if (isTranslating) return;
-            const raw = inp.value.trim();
-            if (!raw) return;
-            const norm = normalizeKey(raw);
-            const { cnToUnits } = buildPopulasiMaps();
-
-            if (cnToUnits.has(norm)) {
-              const units = Array.from(cnToUnits.get(norm)).filter(u => normalizeKey(u) !== norm);
-              if (units.length > 0) {
-                isTranslating = true;
-                const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-                nativeSetter.call(inp, units[0]);
-                inp.dispatchEvent(new Event('input', { bubbles: true }));
-                inp.dispatchEvent(new Event('keyup', { bubbles: true }));
-                inp.dispatchEvent(new Event('change', { bubbles: true }));
-                isTranslating = false;
-              }
-            }
-          };
-
-          inp.addEventListener('input', translateCnLive, true);
-          inp.addEventListener('keyup', translateCnLive, true);
-          inp.addEventListener('change', translateCnLive, true);
-        });
-      }
-
-      document.addEventListener('DOMContentLoaded', () => {
-        syncCnColumn();
-        bindCnSmartSearch();
-
-        const observer = new MutationObserver(() => {
-          observer.disconnect();
-          syncCnColumn();
-          bindCnSmartSearch();
-          observer.observe(document.body, { childList: true, subtree: true });
-        });
-        observer.observe(document.body, { childList: true, subtree: true });
-      });
-
-      window.addEventListener('storage', () => {
-        syncCnColumn();
-        bindCnSmartSearch();
-        if (typeof window._sosRefreshModelsFromPopulasi === 'function') {
-          window._sosRefreshModelsFromPopulasi();
-        }
-      });
-    })();
-
-    (function initSimpleLifetimeColumn() {
-      const LIFETIME_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSsuPX-WrhrMBJFe5YYArzTTQjKgQiH6Nk8s9lV4zd_hfwWe3kcG7IktzF27BFOpHxGLqIf-tchs_b1/pub?gid=0&single=true&output=csv';
-
-      const COL_CN = 1;
-      const COL_COMP = 2;
-      const COL_LIFE = 3;
-
-      const lifetimeByCn = new Map();
-      let isLoaded = false;
-
-      function normCode(v) {
-        return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
-      }
-
-      function normCompFull(v) {
-        return String(v || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-      }
-
-      function normCompCore(v) {
-        return normCompFull(v)
-          .replace(/\b(ASSEMBLY|ASSY|SYSTEM|UNIT|GROUP)\b/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-      }
-
-      function cleanLifetimeValue(raw) {
-        const s = String(raw || '').trim();
-        if (!s || s === '-') return '-';
-        return s;
-      }
-
-      function parseCsv(text) {
-        const rows = [];
-        let row = [];
-        let cell = '';
-        let inQuotes = false;
-
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          const next = text[i + 1];
-
-          if (inQuotes) {
-            if (ch === '"' && next === '"') {
-              cell += '"';
-              i++;
-            } else if (ch === '"') {
-              inQuotes = false;
-            } else {
-              cell += ch;
-            }
-          } else {
-            if (ch === '"') {
-              inQuotes = true;
-            } else if (ch === ',') {
-              row.push(cell);
-              cell = '';
-            } else if (ch === '\r' && next === '\n') {
-              row.push(cell);
-              rows.push(row);
-              row = [];
-              cell = '';
-              i++;
-            } else if (ch === '\n' || ch === '\r') {
-              row.push(cell);
-              rows.push(row);
-              row = [];
-              cell = '';
-            } else {
-              cell += ch;
-            }
-          }
-        }
-        if (cell.length > 0 || row.length > 0) {
-          row.push(cell);
-          rows.push(row);
-        }
-        return rows;
-      }
-
-      function buildLifetimeIndex(rows) {
-        lifetimeByCn.clear();
-        if (!Array.isArray(rows) || rows.length <= 1) return;
-
-        for (let r = 1; r < rows.length; r++) {
-          const cols = rows[r];
-          if (!cols || cols.length <= COL_LIFE) continue;
-
-          const cnKey = normCode(cols[COL_CN]);
-          const compRaw = String(cols[COL_COMP] || '').trim();
-          const lifeVal = cleanLifetimeValue(cols[COL_LIFE]);
-
-          if (!cnKey || !compRaw || lifeVal === '-') continue;
-
-          const entry = {
-            full: normCompFull(compRaw),
-            core: normCompCore(compRaw),
-            lifetime: lifeVal
-          };
-
-          if (!lifetimeByCn.has(cnKey)) {
-            lifetimeByCn.set(cnKey, []);
-          }
-          lifetimeByCn.get(cnKey).push(entry);
-        }
-      }
-
-      function isDongfengUnit(cnText) {
-        const cnNorm = normCode(cnText);
-        if (cnNorm.startsWith('DT')) return true;
-
-        const rows = document.querySelectorAll('#tab-pareto tbody tr, tbody tr');
-        for (const tr of rows) {
-          const cells = Array.from(tr.children).map(td => (td.textContent || '').trim());
-          if (cells.some(txt => normCode(txt) === cnNorm)) {
-            return cells.some(txt => txt.toUpperCase().includes('DONGFENG'));
-          }
-        }
-        return false;
-      }
-
-      function extractAxleSide(text) {
-        const s = ` ${normCompFull(text)} `;
-        if (/\b(LH|LEFT)\b/.test(s)) return 'LH';
-        if (/\b(RH|RIGHT)\b/.test(s)) return 'RH';
-        return '';
-      }
-
-      function normalizeFinalDriveTarget(compText, isDongfeng) {
-        const full = normCompFull(compText);
-        if (!full.includes('FINAL DRIVE')) return null;
-
-        const side = extractAxleSide(full);
-        let axle = '';
-        if (full.includes('FRONT')) axle = 'FRONT';
-        else if (full.includes('REAR')) axle = 'REAR';
-        else if (full.includes('CENTER')) axle = 'CENTER';
-
-        return { isFinalDrive: true, axle, side, isDongfeng };
-      }
-
-      function mapPlannerFinalDrive(rawComp, isDongfeng) {
-        const full = normCompFull(rawComp);
-        if (!full.includes('FINAL DRIVE')) return null;
-
-        const side = extractAxleSide(full);
-        const hasA2 = /\bA2\b/.test(full);
-        const hasA3 = /\bA3\b/.test(full);
-        const hasA4 = /\bA4\b/.test(full);
-
-        let axle = '';
-        if (isDongfeng) {
-          if (hasA2) return null;
-          if (hasA3) axle = 'FRONT';
-          else if (hasA4) axle = 'REAR';
-        } else {
-          if (hasA2) axle = 'FRONT';
-          else if (hasA3) axle = 'REAR';
-        }
-
-        if (!axle && full.includes('FRONT')) axle = 'FRONT';
-        if (!axle && full.includes('REAR')) axle = 'REAR';
-        if (!axle && full.includes('CENTER')) axle = 'CENTER';
-
-        return { axle, side };
-      }
-
-      function lookupLifetime(cnText, compText) {
-        const cnKey = normCode(cnText);
-        const targetFull = normCompFull(compText);
-        const targetCore = normCompCore(compText);
-
-        if (!cnKey || !targetFull) return '-';
-        const list = lifetimeByCn.get(cnKey);
-        if (!list || !list.length) return '-';
-
-        const dongfeng = isDongfengUnit(cnText);
-        const fdTarget = normalizeFinalDriveTarget(compText, dongfeng);
-
-        if (fdTarget && fdTarget.isFinalDrive) {
-          const fdCandidates = list
-            .map(item => ({ item, mapped: mapPlannerFinalDrive(item.full, dongfeng) }))
-            .filter(x => x.mapped && x.mapped.axle && (!fdTarget.axle || x.mapped.axle === fdTarget.axle));
-
-          if (fdCandidates.length) {
-            if (fdTarget.side) {
-              const exactSide = fdCandidates.find(x => x.mapped.side === fdTarget.side);
-              if (exactSide) return exactSide.item.lifetime;
-            }
-            const sharedAxle = fdCandidates.find(x => !x.mapped.side);
-            if (sharedAxle) return sharedAxle.item.lifetime;
-            return fdCandidates[0].item.lifetime;
-          }
-        }
-
-        const exact = list.find(item => item.full === targetFull);
-        if (exact) return exact.lifetime;
-
-        if (targetCore) {
-          const coreMatch = list.find(item => item.core === targetCore);
-          if (coreMatch) return coreMatch.lifetime;
-
-          const partialMatch = list.find(
-            item => item.core && (item.core.includes(targetCore) || targetCore.includes(item.core))
-          );
-          if (partialMatch) return partialMatch.lifetime;
-        }
-
-        return '-';
-      }
-
-      window._sosGetLifetime = function(cnText, compText) {
-        return isLoaded ? lookupLifetime(cnText, compText) : '-';
-      };
-
-      function getLifetimeStyle(val) {
-        if (!val || val === '-' || val === '...') return { color: '#64748b', weight: '400' };
-        const num = parseFloat(val.replace('%', '').replace(',', '.'));
-        if (Number.isNaN(num)) return { color: '#0f172a', weight: '700' };
-        if (num >= 100) return { color: '#b91c1c', weight: '700' };
-        if (num >= 80) return { color: '#d97706', weight: '700' };
-        return { color: '#15803d', weight: '700' };
-      }
-
-      function applyLifetimeColumn() {
-        const table = document.querySelector('#tab-pareto table') || document.querySelector('table');
-        if (!table) return;
-
-        const theadRow = table.querySelector('thead tr');
-        if (theadRow && !theadRow.querySelector('th[data-life-col="1"]')) {
-          const thsInit = Array.from(theadRow.children);
-          const compThIdx = thsInit.findIndex(th => th.textContent.toLowerCase().includes('component'));
-          const th = document.createElement('th');
-          th.setAttribute('data-life-col', '1');
-          th.textContent = 'Lifetime';
-
-          if (compThIdx !== -1 && compThIdx + 1 < thsInit.length) {
-            theadRow.insertBefore(th, thsInit[compThIdx + 1]);
-          } else {
-            theadRow.appendChild(th);
-          }
-        }
-
-        const ths = Array.from(table.querySelectorAll('thead th'));
-        const idxCn = ths.findIndex(th => th.textContent.replace(/\s+/g, '').toLowerCase().includes('c/n'));
-        const idxComp = ths.findIndex(th => th.textContent.toLowerCase().includes('component'));
-
-        const trs = table.querySelectorAll('tbody tr');
-        trs.forEach(tr => {
-          const existingTd = tr.querySelector('td[data-life-col="1"]');
-          const tds = Array.from(tr.children).filter(el => el !== existingTd);
-          if (tds.length < 3) return;
-
-          const origIdxCn = idxCn !== -1 && idxCn > idxComp ? idxCn - 1 : idxCn;
-          const cnVal = origIdxCn !== -1 ? (tds[origIdxCn]?.textContent || '').trim() : '';
-          const compVal = idxComp !== -1 ? (tds[idxComp]?.textContent || '').trim() : '';
-          const lifeVal = isLoaded ? lookupLifetime(cnVal, compVal) : '...';
-
-          let td = existingTd;
-          if (!td) {
-            td = document.createElement('td');
-            td.setAttribute('data-life-col', '1');
-            if (idxComp !== -1 && idxComp + 1 < tds.length) {
-              tr.insertBefore(td, tds[idxComp + 1]);
-            } else {
-              tr.appendChild(td);
-            }
-          }
-
-          const style = getLifetimeStyle(lifeVal);
-          td.textContent = lifeVal;
-          td.style.color = style.color;
-          td.style.fontWeight = style.weight;
-        });
-      }
-
-      async function loadAndApply() {
-        try {
-          const res = await fetch(LIFETIME_CSV_URL, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const csvText = await res.text();
-          buildLifetimeIndex(parseCsv(csvText));
-        } catch (err) {
-          // Tetap lanjutkan tanpa menghentikan dashboard utama
-        } finally {
-          isLoaded = true;
-          applyLifetimeColumn();
-        }
-      }
-
-      function observeTableChanges() {
-        const tbody = document.querySelector('#tab-pareto tbody') || document.querySelector('tbody');
-        if (!tbody) return;
-
-        let pending = false;
-        const obs = new MutationObserver(() => {
-          if (pending) return;
-          pending = true;
-          requestAnimationFrame(() => {
-            pending = false;
-            applyLifetimeColumn();
-          });
-        });
-
-        obs.observe(tbody, { childList: true, subtree: true });
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          applyLifetimeColumn();
-          observeTableChanges();
-          loadAndApply();
-        }, { once: true });
-      } else {
-        applyLifetimeColumn();
-        observeTableChanges();
-        loadAndApply();
-      }
-    })();
+    const POPULASI_STORAGE_KEY = 'sos_database_populasi_v1';
+    const LIFETIME_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSsuPX-WrhrMBJFe5YYArzTTQjKgQiH6Nk8s9lV4zd_hfwWe3kcG7IktzF27BFOpHxGLqIf-tchs_b1/pub?gid=0&single=true&output=csv';
+
+    let popHeaders = [];
+    let popRows = [];
+    let cachedPopMaps = {
+      unitToCn: new Map(),
+      cnToUnits: new Map(),
+      unitToModel: new Map(),
+      cnToModel: new Map()
+    };
+    let lifetimeByCn = new Map();
+    let lifetimeLoaded = false;
 
     const DEFAULT_COMP_MAP = {
       "ENGINE": "ENGINE",
@@ -1724,7 +937,284 @@
     let contamChart = null;
     let condChart = null;
 
-    // Plugin custom untuk menampilkan nilai BOLD langsung pada Bar Chart Pareto & Donut Chart
+    function normCode(v) {
+      return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+    }
+
+    function normCompFull(v) {
+      return String(v || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    }
+
+    function normCompCore(v) {
+      return normCompFull(v)
+        .replace(/\b(ASSEMBLY|ASSY|SYSTEM|UNIT|GROUP)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function rebuildPopulasiCache() {
+      const unitToCn = new Map();
+      const cnToUnits = new Map();
+      const unitToModel = new Map();
+      const cnToModel = new Map();
+
+      if (!Array.isArray(popHeaders) || !popHeaders.length || !Array.isArray(popRows)) {
+        cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel };
+        return;
+      }
+
+      const headers = popHeaders.map(h => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+      const cnIdx = headers.findIndex(h => h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER');
+      const modelIdx = headers.findIndex(h =>
+        h === 'MODEL' || h === 'UNIT MODEL' || h === 'MODEL UNIT' ||
+        h === 'TYPE' || h === 'MACHINE' || h === 'MACHINE NAME' ||
+        h.includes('MODEL') || h.includes('TYPE UNIT')
+      );
+
+      for (let i = 0; i < popRows.length; i++) {
+        const row = popRows[i];
+        if (!row) continue;
+        const cnVal = cnIdx !== -1 ? String(row[cnIdx] || '').trim() : '';
+        const normCn = cnVal && cnVal !== '-' ? normCode(cnVal) : '';
+        const modelVal = modelIdx !== -1 ? String(row[modelIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+
+        if (normCn && modelVal && modelVal !== '-' && !cnToModel.has(normCn)) {
+          cnToModel.set(normCn, modelVal);
+        }
+
+        for (let c = 0; c < row.length; c++) {
+          if (c === cnIdx || c === modelIdx) continue;
+          const rawVal = String(row[c] || '').trim();
+          const k = normCode(rawVal);
+          if (k && /^[A-Z]{2,}[0-9]{4,}$/.test(k)) {
+            if (cnVal && cnVal !== '-' && normCn) {
+              if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
+              if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
+              cnToUnits.get(normCn).add(rawVal);
+            }
+            if (modelVal && modelVal !== '-' && !unitToModel.has(k)) {
+              unitToModel.set(k, modelVal);
+            }
+          }
+        }
+      }
+
+      cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel };
+    }
+
+    function getCnForUnit(unitText) {
+      const k = normCode(unitText);
+      return (k && cachedPopMaps.unitToCn.get(k)) || '-';
+    }
+
+    function getModelFromPopulasi(unitText, fallbackModel) {
+      const k = normCode(unitText);
+      if (k) {
+        if (cachedPopMaps.unitToModel.has(k)) return cachedPopMaps.unitToModel.get(k);
+        const cn = cachedPopMaps.unitToCn.get(k);
+        if (cn) {
+          const normCn = normCode(cn);
+          if (cachedPopMaps.cnToModel.has(normCn)) return cachedPopMaps.cnToModel.get(normCn);
+        }
+      }
+      return fallbackModel || 'UNKNOWN';
+    }
+
+    function extractAxleSide(text) {
+      const s = ` ${normCompFull(text)} `;
+      if (/\b(LH|LEFT)\b/.test(s)) return 'LH';
+      if (/\b(RH|RIGHT)\b/.test(s)) return 'RH';
+      return '';
+    }
+
+    function normalizeFinalDriveTarget(compText) {
+      const full = normCompFull(compText);
+      if (!full.includes('FINAL DRIVE')) return null;
+      const side = extractAxleSide(full);
+      let axle = '';
+      if (full.includes('FRONT')) axle = 'FRONT';
+      else if (full.includes('REAR')) axle = 'REAR';
+      else if (full.includes('CENTER')) axle = 'CENTER';
+      return { isFinalDrive: true, axle, side };
+    }
+
+    function mapPlannerFinalDrive(rawComp, isDongfeng) {
+      const full = normCompFull(rawComp);
+      if (!full.includes('FINAL DRIVE')) return null;
+      const side = extractAxleSide(full);
+      const hasA2 = /\bA2\b/.test(full);
+      const hasA3 = /\bA3\b/.test(full);
+      const hasA4 = /\bA4\b/.test(full);
+
+      let axle = '';
+      if (isDongfeng) {
+        if (hasA2) return null;
+        if (hasA3) axle = 'FRONT';
+        else if (hasA4) axle = 'REAR';
+      } else {
+        if (hasA2) axle = 'FRONT';
+        else if (hasA3) axle = 'REAR';
+      }
+      if (!axle && full.includes('FRONT')) axle = 'FRONT';
+      if (!axle && full.includes('REAR')) axle = 'REAR';
+      if (!axle && full.includes('CENTER')) axle = 'CENTER';
+      return { axle, side };
+    }
+
+    function lookupLifetime(cnText, compText, modelText = '') {
+      if (!lifetimeLoaded) return '...';
+      const cnKey = normCode(cnText);
+      const targetFull = normCompFull(compText);
+      const targetCore = normCompCore(compText);
+      if (!cnKey || !targetFull) return '-';
+      const list = lifetimeByCn.get(cnKey);
+      if (!list || !list.length) return '-';
+
+      const dongfeng = cnKey.startsWith('DT') || String(modelText).toUpperCase().includes('DONGFENG');
+      const fdTarget = normalizeFinalDriveTarget(compText);
+
+      if (fdTarget && fdTarget.isFinalDrive) {
+        const fdCandidates = list
+          .map(item => ({ item, mapped: mapPlannerFinalDrive(item.full, dongfeng) }))
+          .filter(x => x.mapped && x.mapped.axle && (!fdTarget.axle || x.mapped.axle === fdTarget.axle));
+
+        if (fdCandidates.length) {
+          if (fdTarget.side) {
+            const exactSide = fdCandidates.find(x => x.mapped.side === fdTarget.side);
+            if (exactSide) return exactSide.item.lifetime;
+          }
+          const sharedAxle = fdCandidates.find(x => !x.mapped.side);
+          if (sharedAxle) return sharedAxle.item.lifetime;
+          return fdCandidates[0].item.lifetime;
+        }
+      }
+
+      const exact = list.find(item => item.full === targetFull);
+      if (exact) return exact.lifetime;
+
+      if (targetCore) {
+        const coreMatch = list.find(item => item.core === targetCore);
+        if (coreMatch) return coreMatch.lifetime;
+        const partialMatch = list.find(
+          item => item.core && (item.core.includes(targetCore) || targetCore.includes(item.core))
+        );
+        if (partialMatch) return partialMatch.lifetime;
+      }
+
+      return '-';
+    }
+
+    function getLifetimeStyle(val) {
+      if (!val || val === '-' || val === '...') return 'color:#64748b; font-weight:400;';
+      const num = parseFloat(String(val).replace('%', '').replace(',', '.'));
+      if (Number.isNaN(num)) return 'color:#0f172a; font-weight:700;';
+      if (num >= 100) return 'color:#b91c1c; font-weight:700;';
+      if (num >= 80) return 'color:#d97706; font-weight:700;';
+      return 'color:#15803d; font-weight:700;';
+    }
+
+    function parseDelimitedText(text) {
+      const clean = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      if (!clean.trim()) return { headers: [], rows: [] };
+
+      let inQ = false, commaCount = 0, semiCount = 0, tabCount = 0;
+      for (let i = 0; i < Math.min(clean.length, 2000); i++) {
+        const ch = clean[i];
+        if (ch === '"') inQ = !inQ;
+        else if (!inQ) {
+          if (ch === ',') commaCount++;
+          else if (ch === ';') semiCount++;
+          else if (ch === '\t') tabCount++;
+        }
+      }
+      let sep = ';';
+      if (tabCount > commaCount && tabCount >= semiCount) sep = '\t';
+      else if (commaCount > semiCount) sep = ',';
+
+      const allRows = [];
+      let row = [], cur = '', inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (ch === '"') {
+          if (inQuotes && clean[i + 1] === '"') { cur += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === sep && !inQuotes) {
+          row.push(cur.replace(/\s+/g, ' ').trim());
+          cur = '';
+        } else if (ch === '\n' && !inQuotes) {
+          row.push(cur.replace(/\s+/g, ' ').trim());
+          allRows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur.replace(/\s+/g, ' ').trim());
+        allRows.push(row);
+      }
+
+      const nonEmptyRows = allRows.filter(r => r.some(cell => cell !== ''));
+      if (!nonEmptyRows.length) return { headers: [], rows: [] };
+
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(nonEmptyRows.length, 10); i++) {
+        if (nonEmptyRows[i].filter(c => c !== '').length >= 5) {
+          headerIdx = i;
+          break;
+        }
+      }
+      return {
+        headers: nonEmptyRows[headerIdx],
+        rows: nonEmptyRows.slice(headerIdx + 1)
+      };
+    }
+
+    function renderPopulasiTable() {
+      const thead = document.getElementById('populasiThead');
+      const tbody = document.getElementById('populasiTbody');
+      const info = document.getElementById('populasiStatusInfo');
+      const q = (document.getElementById('populasiSearchInput')?.value || '').toLowerCase().trim();
+      if (!thead || !tbody) return;
+
+      if (!popHeaders.length) {
+        thead.innerHTML = '<tr><th>Silakan upload file CSV / TSV dari Spreadsheet Populasi &amp; Lifetime kamu</th></tr>';
+        tbody.innerHTML = '';
+        if (info) info.textContent = 'Belum ada data populasi di-upload';
+        return;
+      }
+
+      thead.innerHTML = '<tr><th>No</th>' + popHeaders.map(h => `<th>${escapeHtml(h || '-')}</th>`).join('') + '</tr>';
+      const filtered = q
+        ? popRows.filter(r => r.some(cell => String(cell || '').toLowerCase().includes(q)))
+        : popRows;
+
+      tbody.innerHTML = filtered.slice(0, 500).map((r, idx) => {
+        const cells = popHeaders.map((_, cIdx) => `<td>${escapeHtml(r[cIdx] ?? '')}</td>`).join('');
+        return `<tr><td>${idx + 1}</td>${cells}</tr>`;
+      }).join('');
+
+      if (info) {
+        info.textContent = `Menampilkan ${Math.min(filtered.length, 500)} dari ${filtered.length} cocok (${popRows.length} total baris)`;
+      }
+    }
+
+    function applyPopulasiData(headers, rows, saveStorage = true) {
+      popHeaders = headers || [];
+      popRows = rows || [];
+      rebuildPopulasiCache();
+      if (saveStorage) {
+        try {
+          localStorage.setItem(POPULASI_STORAGE_KEY, JSON.stringify({ headers: popHeaders, rows: popRows }));
+        } catch (e) {}
+      }
+      renderPopulasiTable();
+      if (rawSamples.length) {
+        refreshModelsAndTable();
+      }
+    }
+
     const paretoBarValuePlugin = {
       id: 'paretoBarValuePlugin',
       afterDatasetsDraw(chart) {
@@ -1753,7 +1243,6 @@
         const meta = chart.getDatasetMeta(0);
         const dataset = chart.data.datasets[0];
         if (!meta || !meta.data || !dataset) return;
-
         const values = dataset.data.map(v => Number(v) || 0);
         const total = values.reduce((a, b) => a + b, 0);
 
@@ -1764,9 +1253,7 @@
 
         meta.data.forEach((arc, idx) => {
           const val = values[idx];
-          if (val <= 0 || total <= 0) return;
-          const pct = val / total;
-          if (pct < 0.05) return;
+          if (val <= 0 || total <= 0 || (val / total) < 0.05) return;
           const pos = arc.tooltipPosition();
           ctx.fillStyle = '#ffffff';
           ctx.shadowColor = 'rgba(15, 23, 42, 0.55)';
@@ -1781,12 +1268,10 @@
           ctx.fillStyle = '#64748b';
           ctx.font = 'bold 10px "Segoe UI", Calibri, Arial, sans-serif';
           ctx.fillText('TOTAL', centerX, centerY - 10);
-
           ctx.fillStyle = '#0f172a';
           ctx.font = 'bold 16px "Segoe UI", Calibri, Arial, sans-serif';
           ctx.fillText(total.toLocaleString('id-ID'), centerX, centerY + 7);
         }
-
         ctx.restore();
       }
     };
@@ -1796,7 +1281,15 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function cleanComponentName(rawVal) {
@@ -1820,21 +1313,21 @@
     function cleanMachineName(rawVal, unitId = '') {
       const normRaw = rawVal ? String(rawVal).trim().replace(/\s+/g, ' ').toUpperCase() : 'UNKNOWN';
       const fallback = DEFAULT_MACHINE_MAP[normRaw] || normRaw;
-      if (unitId && typeof window._sosGetModelFromPopulasi === 'function') {
-        const popModel = window._sosGetModelFromPopulasi(unitId, fallback);
+      if (unitId) {
+        const popModel = getModelFromPopulasi(unitId, fallback);
         return DEFAULT_MACHINE_MAP[popModel] || popModel;
       }
       return fallback;
     }
 
-    window._sosRefreshModelsFromPopulasi = function() {
-      if (!rawSamples || !rawSamples.length) return;
+    function refreshModelsAndTable() {
       rawSamples.forEach(r => {
+        r.cn = getCnForUnit(r.unit);
         r.model = cleanMachineName(r.modelRaw || r.model, r.unit);
       });
       populateFilterOptions();
       applyFilters();
-    };
+    }
 
     function parseStatusCode(val) {
       if (val === null || val === undefined || String(val).trim() === '') return 'U';
@@ -1847,7 +1340,6 @@
 
     function inferProblemFromRow(rowObj) {
       if (rowObj.code === 'N') return 'Normal';
-
       const targetLevel = rowObj.code === 'X' ? ['2', '2.0', 'X'] : ['1', '1.0', 'C', '2', '2.0', 'X'];
       const isMatchLevel = (v) => targetLevel.includes(String(v || '').trim().toUpperCase());
       const isAnyFlagged = (v) => ['1', '1.0', '2', '2.0', 'C', 'X'].includes(String(v || '').trim().toUpperCase());
@@ -1876,7 +1368,6 @@
       if (diag.includes('fuel') || diag.includes('solar')) return 'Fuel Dilution';
       if (diag.includes('soot') || diag.includes('jelaga')) return 'High Soot';
       if (diag.includes('encer') || diag.includes('viskositas') || diag.includes('visco')) return 'Viscosity Low/High';
-
       return 'Abnormal (Other)';
     }
 
@@ -1894,16 +1385,6 @@
       if (v === null || v === undefined || v === '') return null;
       const n = Number(v);
       return Number.isFinite(n) ? n : null;
-    }
-
-    function reprocessComponentNames() {
-      rawSamples.forEach(r => {
-        r.comp = cleanComponentName(r.compRaw);
-        r.model = cleanMachineName(r.modelRaw || r.model, r.unit);
-      });
-      populateFilterOptions();
-      applyFilters();
-      renderMappingSummary();
     }
 
     function populateFilterOptions() {
@@ -1933,13 +1414,23 @@
       const units = [...new Set(rawSamples.map(r => r.unit).filter(Boolean))].sort();
       const trendUnitSel = document.getElementById('trendUnitSelect');
       const curUnit = trendUnitSel.value;
-      trendUnitSel.innerHTML = units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      trendUnitSel.innerHTML = units.map(u => {
+        const cn = getCnForUnit(u);
+        const label = cn && cn !== '-' ? `${u} (${cn})` : u;
+        return `<option value="${escapeHtml(u)}">${escapeHtml(label)}</option>`;
+      }).join('');
       if (units.includes(curUnit)) trendUnitSel.value = curUnit;
       updateTrendComponentDropdown();
     }
 
     function applyFilters() {
-      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const rawQ = document.getElementById('filterSearch').value.trim();
+      const q = rawQ.toLowerCase();
+      const normQ = normCode(rawQ);
+      const mappedUnitsFromCn = normQ && cachedPopMaps.cnToUnits.has(normQ)
+        ? Array.from(cachedPopMaps.cnToUnits.get(normQ)).map(u => u.toLowerCase())
+        : [];
+
       const m = document.getElementById('filterModel').value;
       const c = document.getElementById('filterComp').value;
       const code = document.getElementById('filterCode').value;
@@ -1949,8 +1440,9 @@
         if (m !== 'ALL' && r.model !== m) return false;
         if (c !== 'ALL' && r.comp !== c) return false;
         if (q) {
-          const hay = `${r.unit} ${r.model} ${r.comp} ${r.compRaw} ${r.sampleNo} ${r.problem} ${r.diag}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hay = `${r.unit} ${r.cn} ${r.model} ${r.comp} ${r.compRaw} ${r.sampleNo} ${r.problem} ${r.diag}`.toLowerCase();
+          const matchCnUnit = mappedUnitsFromCn.some(u => r.unit.toLowerCase().includes(u));
+          if (!hay.includes(q) && !matchCnUnit) return false;
         }
         return true;
       });
@@ -1976,11 +1468,12 @@
 
     function buildEquipmentSummary() {
       const groups = new Map();
-      filteredSamples.forEach(r => {
+      for (let i = 0; i < filteredSamples.length; i++) {
+        const r = filteredSamples[i];
         const key = `${r.unit}||${r.comp}`;
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(r);
-      });
+      }
 
       const rows = [];
       groups.forEach((list) => {
@@ -1993,8 +1486,10 @@
 
         rows.push({
           unit: last.unit,
+          cn: last.cn || '-',
           model: last.model,
           comp: last.comp,
+          lifetime: lookupLifetime(last.cn, last.comp, last.model),
           lastSample: last.dateSampled,
           lastSmu: last.smu,
           oilHours: last.oilHours,
@@ -2007,8 +1502,7 @@
           code3: p3 ? p3.code : '-',
           lastResult: last.problem || (last.code === 'N' ? 'Normal' : 'Abnormal (Other)'),
           prevResult1: p1 ? (p1.problem || '-') : '-',
-          prevResult2: p2 ? (p2.problem || '-') : '-',
-          sampleCount: n
+          prevResult2: p2 ? (p2.problem || '-') : '-'
         });
       });
 
@@ -2029,11 +1523,12 @@
       const uniqueCleanComps = new Set(filteredSamples.map(r => r.comp)).size;
 
       let cntX = 0, cntC = 0, cntN = 0;
-      equipSummaryRows.forEach(r => {
-        if (r.lastCode === 'X') cntX++;
-        else if (r.lastCode === 'C') cntC++;
-        else if (r.lastCode === 'N') cntN++;
-      });
+      for (let i = 0; i < equipSummaryRows.length; i++) {
+        const c = equipSummaryRows[i].lastCode;
+        if (c === 'X') cntX++;
+        else if (c === 'C') cntC++;
+        else if (c === 'N') cntN++;
+      }
 
       document.getElementById('kpiTotalSamples').textContent = total.toLocaleString('id-ID');
       document.getElementById('kpiEquipRows').textContent = equipSummaryRows.length.toLocaleString('id-ID');
@@ -2054,10 +1549,10 @@
         : `Problem Pareto (Sampel Terbaru — Total ${equipSummaryRows.length.toLocaleString('id-ID')})`;
 
       const probCounts = new Map();
-      equipSummaryRows.forEach(r => {
-        const key = String(r.lastResult || 'Normal').trim();
+      for (let i = 0; i < equipSummaryRows.length; i++) {
+        const key = String(equipSummaryRows[i].lastResult || 'Normal').trim();
         probCounts.set(key, (probCounts.get(key) || 0) + 1);
-      });
+      }
 
       const sortedProbs = [...probCounts.entries()].sort((a, b) => b[1] - a[1]);
       const paretoLabels = sortedProbs.map(x => x[0]);
@@ -2067,8 +1562,7 @@
       const barBorder = activeCode === 'X' ? '#b91c1c' : activeCode === 'C' ? '#d97706' : activeCode === 'N' ? '#15803d' : '#3b76ab';
 
       if (paretoChart) paretoChart.destroy();
-      const ctxBar = document.getElementById('paretoBarChart').getContext('2d');
-      paretoChart = new Chart(ctxBar, {
+      paretoChart = new Chart(document.getElementById('paretoBarChart').getContext('2d'), {
         type: 'bar',
         plugins: [paretoBarValuePlugin],
         data: {
@@ -2085,13 +1579,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: {
-            padding: { top: 22 }
-          },
+          layout: { padding: { top: 22 } },
           onClick: (_, elements) => {
             if (elements && elements.length > 0) {
-              const idx = elements[0].index;
-              const clickedLabel = paretoLabels[idx];
+              const clickedLabel = paretoLabels[elements[0].index];
               const probSel = document.getElementById('filterProblem');
               const matchingOpt = [...probSel.options].find(o => o.value.toLowerCase() === clickedLabel.toLowerCase());
               if (matchingOpt) {
@@ -2104,29 +1595,18 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              callbacks: {
-                label: (ctx) => `${ctx.parsed.y.toLocaleString('id-ID')} Unit x Komponen`
-              }
+              callbacks: { label: (ctx) => `${ctx.parsed.y.toLocaleString('id-ID')} Unit x Komponen` }
             }
           },
           scales: {
-            x: {
-              ticks: { font: { size: 10.5, weight: 'bold' }, color: '#1e293b' },
-              grid: { display: false }
-            },
-            y: {
-              beginAtZero: true,
-              grace: '12%',
-              ticks: { font: { size: 10.5 }, color: '#475569' },
-              grid: { color: '#e2e8f0' }
-            }
+            x: { ticks: { font: { size: 10.5, weight: 'bold' }, color: '#1e293b' }, grid: { display: false } },
+            y: { beginAtZero: true, grace: '12%', ticks: { font: { size: 10.5 }, color: '#475569' }, grid: { color: '#e2e8f0' } }
           }
         }
       });
 
       if (severityChart) severityChart.destroy();
-      const ctxDonut = document.getElementById('severityDonutChart').getContext('2d');
-      severityChart = new Chart(ctxDonut, {
+      severityChart = new Chart(document.getElementById('severityDonutChart').getContext('2d'), {
         type: 'doughnut',
         plugins: [donutValuePlugin],
         data: {
@@ -2148,11 +1628,10 @@
           cutout: '54%',
           onClick: (_, elements) => {
             if (elements && elements.length > 0) {
-              const idx = elements[0].index;
+              const targetCodes = ['N', 'C', 'X'];
+              const clickedCode = targetCodes[elements[0].index];
               const codeSel = document.getElementById('filterCode');
               const probSel = document.getElementById('filterProblem');
-              const targetCodes = ['N', 'C', 'X'];
-              const clickedCode = targetCodes[idx];
               if (codeSel && clickedCode) {
                 codeSel.value = (codeSel.value === clickedCode) ? 'ALL' : clickedCode;
                 if (probSel) probSel.value = 'ALL';
@@ -2183,14 +1662,6 @@
       return 'cell-c';
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function renderEquipmentTable() {
       const tbody = document.getElementById('equipHealthTbody');
       const totalRows = equipSummaryRows.length;
@@ -2203,8 +1674,10 @@
       tbody.innerHTML = pageItems.map(r => `
         <tr>
           <td><span class="unit-link" onclick="openTrendFor('${escapeHtml(r.unit)}', '${escapeHtml(r.comp)}')">${escapeHtml(r.unit)}</span></td>
+          <td>${escapeHtml(r.cn)}</td>
           <td>${escapeHtml(r.model)}</td>
           <td><strong>${escapeHtml(r.comp)}</strong></td>
+          <td style="${getLifetimeStyle(r.lifetime)}">${escapeHtml(r.lifetime)}</td>
           <td>${escapeHtml(r.lastSample)}</td>
           <td style="text-align:right;">${r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-'}</td>
           <td style="text-align:right;">${r.oilHours !== null ? r.oilHours.toLocaleString('id-ID') : '-'}</td>
@@ -2244,6 +1717,7 @@
           <td>${escapeHtml(r.dateSampled)}</td>
           <td>${escapeHtml(r.sampleNo)}</td>
           <td><span class="unit-link" onclick="openTrendFor('${escapeHtml(r.unit)}', '${escapeHtml(r.comp)}')">${escapeHtml(r.unit)}</span></td>
+          <td>${escapeHtml(r.cn)}</td>
           <td>${escapeHtml(r.model)}</td>
           <td><strong>${escapeHtml(r.comp)}</strong></td>
           <td style="color:#64748b;">${escapeHtml(r.compRaw)}</td>
@@ -2280,16 +1754,13 @@
       document.querySelectorAll('.sheet-tab').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabId);
       });
-      if (tabId === 'tab-trend') {
-        renderTrendView();
-      }
+      if (tabId === 'tab-trend') renderTrendView();
+      if (tabId === 'tab-populasi') renderPopulasiTable();
     }
 
     function openTrendFor(unit, comp) {
       const uSel = document.getElementById('trendUnitSelect');
-      if ([...uSel.options].some(o => o.value === unit)) {
-        uSel.value = unit;
-      }
+      if ([...uSel.options].some(o => o.value === unit)) uSel.value = unit;
       updateTrendComponentDropdown(comp);
       switchTab('tab-trend');
     }
@@ -2299,12 +1770,8 @@
       const compSel = document.getElementById('trendCompSelect');
       const comps = [...new Set(rawSamples.filter(r => r.unit === unit).map(r => r.comp))].sort();
       compSel.innerHTML = comps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (preferredComp && comps.includes(preferredComp)) {
-        compSel.value = preferredComp;
-      }
-      if (!document.getElementById('tab-trend').classList.contains('hidden-section')) {
-        renderTrendView();
-      }
+      if (preferredComp && comps.includes(preferredComp)) compSel.value = preferredComp;
+      if (!document.getElementById('tab-trend').classList.contains('hidden-section')) renderTrendView();
     }
 
     function renderTrendView() {
@@ -2316,13 +1783,11 @@
 
       const modelName = series.length ? series[series.length - 1].model : '-';
       document.getElementById('trendUnitInfo').textContent = `Model: ${modelName} | Total Sampel: ${series.length}`;
-
       const labels = series.map(s => s.smu ? `${s.dateSampled} (${s.smu} HM)` : s.dateSampled);
 
       const makeLine = (existingChart, canvasId, datasets) => {
         if (existingChart) existingChart.destroy();
-        const ctx = document.getElementById(canvasId).getContext('2d');
-        return new Chart(ctx, {
+        return new Chart(document.getElementById(canvasId).getContext('2d'), {
           type: 'line',
           data: { labels, datasets },
           options: {
@@ -2356,8 +1821,7 @@
         { label: 'Soot', data: series.map(s => s.soot), borderColor: '#334155', backgroundColor: '#334155', tension: 0.25 }
       ]);
 
-      const hBody = document.getElementById('trendHistoryTbody');
-      hBody.innerHTML = series.slice().reverse().map(s => `
+      document.getElementById('trendHistoryTbody').innerHTML = series.slice().reverse().map(s => `
         <tr>
           <td>${escapeHtml(s.dateSampled)}</td>
           <td>${escapeHtml(s.sampleNo)}</td>
@@ -2380,35 +1844,40 @@
 
     function renderMappingSummary() {
       const pairs = new Map();
-      rawSamples.forEach(r => {
+      for (let i = 0; i < rawSamples.length; i++) {
+        const r = rawSamples[i];
         const rawKey = (r.compRaw || '(KOSONG)').trim().toUpperCase();
         if (rawKey !== r.comp) {
-          pairs.set(`${rawKey} -> ${r.comp}`, (pairs.get(`${rawKey} -> ${r.comp}`) || 0) + 1);
+          const k = `${rawKey} -> ${r.comp}`;
+          pairs.set(k, (pairs.get(k) || 0) + 1);
         }
-      });
+      }
       const items = [...pairs.entries()].sort((a, b) => b[1] - a[1]);
       document.getElementById('mappingSummaryList').innerHTML = items.length
         ? items.map(([k, cnt]) => `<span style="display:inline-block; margin:2px 6px 2px 0; padding:2px 6px; background:#f1f5f9; border-radius:3px;"><strong>${escapeHtml(k)}</strong> (${cnt})</span>`).join('')
         : 'Semua nama komponen sudah baku.';
     }
 
-    function handleCsvUpload(file) {
-      if (!file) return;
-      showToast('Membaca & merapikan file CSV...');
-      Papa.parse(file, {
+    function processSosCsvText(csvText, fileName = 'sos_latest.csv') {
+      Papa.parse(csvText, {
         header: true,
         skipEmptyLines: true,
         complete: (results) => {
-          const parsed = results.data.map(row => {
+          const parsed = [];
+          for (let i = 0; i < results.data.length; i++) {
+            const row = results.data[i];
             const unit = String(row['PlantId'] || '').trim();
+            if (!unit) continue;
             const compRaw = String(row['Component Name'] || '').trim();
             const modelRaw = String(row['Machine Name'] || '').trim();
             const comp = cleanComponentName(compRaw);
+            const cn = getCnForUnit(unit);
             const model = cleanMachineName(modelRaw, unit);
             const code = parseStatusCode(row['OverallSampleStatus']);
             const ds = String(row['DateSampled'] || '').trim();
             const rec = {
               unit,
+              cn,
               model,
               modelRaw,
               comp,
@@ -2432,67 +1901,36 @@
               diag: String(row['Diagnosis'] || '').replace(/\s+/g, ' ').trim().slice(0, 180)
             };
             rec.problem = inferProblemFromRow({ ...row, code });
-            return rec;
-          }).filter(r => r.unit);
+            parsed.push(rec);
+          }
 
           rawSamples = parsed;
-          document.getElementById('datasetMeta').textContent = `File: ${file.name} (${rawSamples.length.toLocaleString('id-ID')} sampel)`;
+          document.getElementById('datasetMeta').textContent = `File: ${fileName} (${rawSamples.length.toLocaleString('id-ID')} sampel)`;
           populateFilterOptions();
           applyFilters();
           renderMappingSummary();
-          showToast(`Berhasil memuat ${rawSamples.length.toLocaleString('id-ID')} data dari ${file.name}`);
-        },
-        error: (err) => {
-          showToast('Gagal membaca CSV: ' + err.message);
         }
       });
     }
 
     function exportFilteredCsv() {
       const headers = [
-        'UnitNumber',
-        'C/N',
-        'Model',
-        'Component_Cleaned',
-        'Lifetime',
-        'LastSample',
-        'LastSMU',
-        'OilHours',
-        'LastCode',
-        'LastProblem',
-        'PrevSample1',
-        'PrevCode1',
-        'PrevResult1'
+        'UnitNumber', 'C/N', 'Model', 'Component_Cleaned', 'Lifetime',
+        'LastSample', 'LastSMU', 'OilHours', 'LastCode', 'LastProblem',
+        'PrevSample1', 'PrevCode1', 'PrevResult1'
       ];
-
       const escapeCsv = (v) => {
         const s = String(v ?? '');
         return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
-
       const lines = [
         headers.join(','),
-        ...equipSummaryRows.map(r => {
-          const cn = typeof window._sosGetCn === 'function' ? window._sosGetCn(r.unit) : '-';
-          const lifetime = typeof window._sosGetLifetime === 'function' ? window._sosGetLifetime(cn, r.comp) : '-';
-          return [
-            r.unit,
-            cn,
-            r.model,
-            r.comp,
-            lifetime,
-            r.lastSample,
-            r.lastSmu ?? '',
-            r.oilHours ?? '',
-            r.lastCode,
-            r.lastResult,
-            r.prev1,
-            r.code1,
-            r.prevResult1
-          ].map(escapeCsv).join(',');
-        })
+        ...equipSummaryRows.map(r => [
+          r.unit, r.cn, r.model, r.comp, r.lifetime,
+          r.lastSample, r.lastSmu ?? '', r.oilHours ?? '', r.lastCode, r.lastResult,
+          r.prev1, r.code1, r.prevResult1
+        ].map(escapeCsv).join(','))
       ];
-
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2502,10 +1940,68 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`Berhasil export ${equipSummaryRows.length.toLocaleString('id-ID')} baris Equipment List + Lifetime`);
+      showToast(`Berhasil export ${equipSummaryRows.length.toLocaleString('id-ID')} baris`);
     }
 
-    // Event bindings
+    async function loadLifetimeCsv() {
+      try {
+        const res = await fetch(LIFETIME_CSV_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const text = await res.text();
+        const parsed = parseDelimitedText(text);
+        const map = new Map();
+        for (let r = 1; r < parsed.rows.length; r++) {
+          const cols = parsed.rows[r];
+          if (!cols || cols.length <= 3) continue;
+          const cnKey = normCode(cols[1]);
+          const compRaw = String(cols[2] || '').trim();
+          const lifeVal = String(cols[3] || '').trim();
+          if (!cnKey || !compRaw || !lifeVal || lifeVal === '-') continue;
+          if (!map.has(cnKey)) map.set(cnKey, []);
+          map.get(cnKey).push({
+            full: normCompFull(compRaw),
+            core: normCompCore(compRaw),
+            lifetime: lifeVal
+          });
+        }
+        lifetimeByCn = map;
+      } catch (e) {
+      } finally {
+        lifetimeLoaded = true;
+        if (rawSamples.length) applyFilters();
+      }
+    }
+
+    async function bootDashboard() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(POPULASI_STORAGE_KEY) || 'null');
+        if (saved && Array.isArray(saved.headers) && Array.isArray(saved.rows) && saved.rows.length > 0) {
+          applyPopulasiData(saved.headers, saved.rows, false);
+        } else {
+          const popRes = await fetch('./populasi.csv?v=' + Date.now(), { cache: 'no-store' });
+          if (popRes.ok) {
+            const popText = await popRes.text();
+            const parsedPop = parseDelimitedText(popText);
+            if (parsedPop.headers.length && parsedPop.rows.length) {
+              applyPopulasiData(parsedPop.headers, parsedPop.rows, true);
+            }
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const sosRes = await fetch('./sos_latest.csv?v=' + Date.now(), { cache: 'no-store' });
+        if (sosRes.ok) {
+          const sosText = await sosRes.text();
+          if (sosText.trim()) {
+            processSosCsvText(sosText, 'sos_latest.csv');
+          }
+        }
+      } catch (e) {}
+
+      loadLifetimeCsv();
+    }
+
     ['filterSearch', 'filterModel', 'filterComp', 'filterCode', 'filterProblem'].forEach(id => {
       document.getElementById(id).addEventListener('input', applyFilters);
       document.getElementById(id).addEventListener('change', applyFilters);
@@ -2528,7 +2024,6 @@
       const maxP = Math.max(1, Math.ceil(equipSummaryRows.length / PAGE_SIZE));
       if (equipPage < maxP) { equipPage++; renderEquipmentTable(); }
     });
-
     document.getElementById('dbPrevBtn').addEventListener('click', () => {
       if (dbPage > 1) { dbPage--; renderDatabaseTable(); }
     });
@@ -2545,7 +2040,44 @@
     document.getElementById('trendCompSelect').addEventListener('change', renderTrendView);
 
     document.getElementById('csvUploadInput').addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) handleCsvUpload(e.target.files[0]);
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => processSosCsvText(String(ev.target.result || ''), file.name);
+      reader.readAsText(file);
+    });
+
+    document.getElementById('populasiFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const parsed = parseDelimitedText(String(ev.target.result || ''));
+        if (!parsed.headers.length) return;
+        applyPopulasiData(parsed.headers, parsed.rows, true);
+        showToast(`Populasi dimuat: ${parsed.rows.length.toLocaleString('id-ID')} baris`);
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('populasiSearchInput').addEventListener('input', renderPopulasiTable);
+
+    document.getElementById('populasiExportBtn').addEventListener('click', () => {
+      if (!popHeaders.length) return;
+      const lines = [popHeaders, ...popRows].map(row =>
+        row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Database_Populasi_Unit.csv';
+      a.click();
+    });
+
+    document.getElementById('populasiClearBtn').addEventListener('click', () => {
+      if (!confirm('Hapus data populasi dari browser ini?')) return;
+      localStorage.removeItem(POPULASI_STORAGE_KEY);
+      applyPopulasiData([], [], false);
     });
 
     document.getElementById('exportFilteredCsvBtn').addEventListener('click', exportFilteredCsv);
@@ -2560,34 +2092,17 @@
     document.getElementById('applyCustomRuleBtn').addEventListener('click', () => {
       const rawIn = document.getElementById('rawCompInput').value.trim().replace(/\s+/g, ' ').toUpperCase();
       const cleanIn = document.getElementById('cleanCompInput').value.trim().replace(/\s+/g, ' ').toUpperCase();
-      if (!rawIn || !cleanIn) {
-        showToast('Isi nama komponen asli dan nama baku terlebih dahulu');
-        return;
-      }
+      if (!rawIn || !cleanIn) return;
       customCompMap[rawIn] = cleanIn;
-      reprocessComponentNames();
+      rawSamples.forEach(r => { r.comp = cleanComponentName(r.compRaw); });
+      populateFilterOptions();
+      applyFilters();
+      renderMappingSummary();
       document.getElementById('rawCompInput').value = '';
       document.getElementById('cleanCompInput').value = '';
-      showToast(`Aturan diterapkan: "${rawIn}" -> "${cleanIn}"`);
     });
 
-    // Muat otomatis database SOS terbaru dari server GitHub (sos_latest.csv)
-    (async function loadServerSosLatest() {
-      try {
-        const res = await fetch('./sos_latest.csv?v=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) {
-          document.getElementById('datasetMeta').textContent = 'Gagal memuat sos_latest.csv — silakan upload CSV.';
-          return;
-        }
-        const csvText = await res.text();
-        if (!csvText.trim()) return;
-        const file = new File([csvText], 'sos_latest.csv', { type: 'text/csv' });
-        handleCsvUpload(file);
-      } catch (err) {
-        console.warn('Gagal memuat sos_latest.csv dari server:', err);
-        document.getElementById('datasetMeta').textContent = 'Error memuat sos_latest.csv — silakan upload CSV.';
-      }
-    })();
+    document.addEventListener('DOMContentLoaded', bootDashboard);
   </script>
 </body>
 </html>
