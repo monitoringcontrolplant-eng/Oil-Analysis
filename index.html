@@ -530,7 +530,6 @@
     .side-guide .sub { margin: 3px 0 0 12px; padding: 0; color: #475569; }
     .side-guide .sub li { margin-bottom: 3px; }
 
-    /* Beri ruang kiri saja agar dashboard utama tetap simetris & tidak geser ke kanan */
     @media (min-width: 1380px) {
       body {
         padding-left: 265px;
@@ -1034,6 +1033,9 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ headers: popHeaders, rows: popRows }));
               } catch (err) {}
               renderPopulasiTable();
+              if (typeof window._sosRefreshModelsFromPopulasi === 'function') {
+                window._sosRefreshModelsFromPopulasi();
+              }
             };
             reader.readAsText(file);
           });
@@ -1084,6 +1086,9 @@
             localStorage.setItem('sos_database_populasi_v1', JSON.stringify(parsed));
             loadSavedPopulasi();
             window.dispatchEvent(new Event('storage'));
+            if (typeof window._sosRefreshModelsFromPopulasi === 'function') {
+              window._sosRefreshModelsFromPopulasi();
+            }
           }
         } catch (err) {
           console.warn('Gagal memuat populasi.csv dari server:', err);
@@ -1101,41 +1106,69 @@
       function buildPopulasiMaps() {
         const unitToCn = new Map();
         const cnToUnits = new Map();
+        const unitToModel = new Map();
+        const cnToModel = new Map();
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
           if (!saved || !Array.isArray(saved.headers) || !Array.isArray(saved.rows)) {
-            return { unitToCn, cnToUnits };
+            return { unitToCn, cnToUnits, unitToModel, cnToModel };
           }
 
           const headers = saved.headers.map(h => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
-          const cnIdx = headers.findIndex(h => h === 'C / N' || h === 'C/N' || h === 'CN');
-          if (cnIdx === -1) return { unitToCn, cnToUnits };
+          const cnIdx = headers.findIndex(h => h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER');
+          const modelIdx = headers.findIndex(h =>
+            h === 'MODEL' || h === 'UNIT MODEL' || h === 'MODEL UNIT' ||
+            h === 'TYPE' || h === 'MACHINE' || h === 'MACHINE NAME' ||
+            h.includes('MODEL') || h.includes('TYPE UNIT')
+          );
 
           saved.rows.forEach(row => {
-            const cnVal = String(row[cnIdx] || '').trim();
-            if (!cnVal || cnVal === '-') return;
-            const normCn = normalizeKey(cnVal);
-            if (!normCn) return;
+            const cnVal = cnIdx !== -1 ? String(row[cnIdx] || '').trim() : '';
+            const normCn = cnVal && cnVal !== '-' ? normalizeKey(cnVal) : '';
+            const modelVal = modelIdx !== -1 ? String(row[modelIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+
+            if (normCn && modelVal && modelVal !== '-') {
+              if (!cnToModel.has(normCn)) cnToModel.set(normCn, modelVal);
+            }
 
             row.forEach((cellVal, idx) => {
-              if (idx === cnIdx) return;
+              if (idx === cnIdx || idx === modelIdx) return;
               const rawVal = String(cellVal || '').trim();
               const k = normalizeKey(rawVal);
               if (k && /^[A-Z]{2,}[0-9]{4,}$/.test(k)) {
-                if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
-                if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
-                cnToUnits.get(normCn).add(rawVal);
+                if (cnVal && cnVal !== '-' && normCn) {
+                  if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
+                  if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
+                  cnToUnits.get(normCn).add(rawVal);
+                }
+                if (modelVal && modelVal !== '-') {
+                  if (!unitToModel.has(k)) unitToModel.set(k, modelVal);
+                }
               }
             });
           });
         } catch (e) {}
-        return { unitToCn, cnToUnits };
+        return { unitToCn, cnToUnits, unitToModel, cnToModel };
       }
 
       window._sosGetCn = function(unitText) {
         const { unitToCn } = buildPopulasiMaps();
         const normUnit = normalizeKey(unitText);
         return (normUnit && unitToCn.get(normUnit)) || '-';
+      };
+
+      window._sosGetModelFromPopulasi = function(unitText, fallbackModel) {
+        const { unitToCn, unitToModel, cnToModel } = buildPopulasiMaps();
+        const normUnit = normalizeKey(unitText);
+        if (normUnit) {
+          if (unitToModel.has(normUnit)) return unitToModel.get(normUnit);
+          const cn = unitToCn.get(normUnit);
+          if (cn) {
+            const normCn = normalizeKey(cn);
+            if (cnToModel.has(normCn)) return cnToModel.get(normCn);
+          }
+        }
+        return fallbackModel || 'UNKNOWN';
       };
 
       function syncCnColumn() {
@@ -1249,6 +1282,9 @@
       window.addEventListener('storage', () => {
         syncCnColumn();
         bindCnSmartSearch();
+        if (typeof window._sosRefreshModelsFromPopulasi === 'function') {
+          window._sosRefreshModelsFromPopulasi();
+        }
       });
     })();
 
@@ -1781,11 +1817,24 @@
       return customCompMap[s] || s;
     }
 
-    function cleanMachineName(rawVal) {
-      if (!rawVal) return 'UNKNOWN';
-      const norm = String(rawVal).trim().replace(/\s+/g, ' ').toUpperCase();
-      return DEFAULT_MACHINE_MAP[norm] || norm;
+    function cleanMachineName(rawVal, unitId = '') {
+      const normRaw = rawVal ? String(rawVal).trim().replace(/\s+/g, ' ').toUpperCase() : 'UNKNOWN';
+      const fallback = DEFAULT_MACHINE_MAP[normRaw] || normRaw;
+      if (unitId && typeof window._sosGetModelFromPopulasi === 'function') {
+        const popModel = window._sosGetModelFromPopulasi(unitId, fallback);
+        return DEFAULT_MACHINE_MAP[popModel] || popModel;
+      }
+      return fallback;
     }
+
+    window._sosRefreshModelsFromPopulasi = function() {
+      if (!rawSamples || !rawSamples.length) return;
+      rawSamples.forEach(r => {
+        r.model = cleanMachineName(r.modelRaw || r.model, r.unit);
+      });
+      populateFilterOptions();
+      applyFilters();
+    };
 
     function parseStatusCode(val) {
       if (val === null || val === undefined || String(val).trim() === '') return 'U';
@@ -1850,7 +1899,7 @@
     function reprocessComponentNames() {
       rawSamples.forEach(r => {
         r.comp = cleanComponentName(r.compRaw);
-        r.model = cleanMachineName(r.model);
+        r.model = cleanMachineName(r.modelRaw || r.model, r.unit);
       });
       populateFilterOptions();
       applyFilters();
@@ -2351,14 +2400,17 @@
         skipEmptyLines: true,
         complete: (results) => {
           const parsed = results.data.map(row => {
+            const unit = String(row['PlantId'] || '').trim();
             const compRaw = String(row['Component Name'] || '').trim();
+            const modelRaw = String(row['Machine Name'] || '').trim();
             const comp = cleanComponentName(compRaw);
-            const model = cleanMachineName(row['Machine Name'] || '');
+            const model = cleanMachineName(modelRaw, unit);
             const code = parseStatusCode(row['OverallSampleStatus']);
             const ds = String(row['DateSampled'] || '').trim();
             const rec = {
-              unit: String(row['PlantId'] || '').trim(),
+              unit,
               model,
+              modelRaw,
               comp,
               compRaw,
               sampleNo: String(row['SampleNumber'] || '').trim(),
