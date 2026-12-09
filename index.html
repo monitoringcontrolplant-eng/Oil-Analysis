@@ -2393,7 +2393,21 @@
     document.getElementById('csvUploadInput').addEventListener('change', (e) => {
       if (e.target.files && e.target.files[0]) handleCsvUpload(e.target.files[0]);
     });
-
+    // Muat otomatis database SOS terbaru dari server GitHub (sos_latest.csv)
+(async function loadServerSosLatest() {
+  try {
+    const res = await fetch('./sos_latest.csv?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const csvText = await res.text();
+    if (!csvText.trim()) return;
+    const file = new File([csvText], 'sos_latest.csv', { type: 'text/csv' });
+    if (typeof handleCsvUpload === 'function') {
+      handleCsvUpload(file);
+    }
+  } catch (err) {
+    console.warn('Gagal memuat sos_latest.csv dari server:', err);
+  }
+})();
     document.getElementById('exportFilteredCsvBtn').addEventListener('click', exportFilteredCsv);
 
     document.getElementById('toggleMapperBtn').addEventListener('click', () => {
