@@ -1815,11 +1815,10 @@
       const code = document.getElementById('filterCode').value;
       const prob = document.getElementById('filterProblem').value;
 
-      filteredSamples = rawSamples.filter(r => {
+      // 1. Saring berdasarkan unit, model, komponen, dan pencarian teks (tanpa membuang riwayat sampel lama)
+      const baseSamples = rawSamples.filter(r => {
         if (m !== 'ALL' && r.model !== m) return false;
         if (c !== 'ALL' && r.comp !== c) return false;
-        if (code !== 'ALL' && r.code !== code) return false;
-        if (prob !== 'ALL' && !String(r.problem || '').toLowerCase().includes(prob.toLowerCase())) return false;
         if (q) {
           const hay = `${r.unit} ${r.model} ${r.comp} ${r.compRaw} ${r.sampleNo} ${r.problem} ${r.diag}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -1827,7 +1826,21 @@
         return true;
       });
 
+      // 2. Hitung status & hasil sampel paling terakhir per Unit x Komponen
+      filteredSamples = baseSamples;
       buildEquipmentSummary();
+
+      // 3. Terapkan filter Status (X/C/N) dan Jenis Problem pada SAMPEL PALING TERBARU
+      equipSummaryRows = equipSummaryRows.filter(eq => {
+        if (code !== 'ALL' && eq.lastCode !== code) return false;
+        if (prob !== 'ALL' && !String(eq.lastResult || '').toLowerCase().includes(prob.toLowerCase())) return false;
+        return true;
+      });
+
+      // 4. Sinkronkan daftar sampel terfilter sesuai pasangan Unit x Komponen yang lolos filter
+      const allowedKeys = new Set(equipSummaryRows.map(eq => `${eq.unit}||${eq.comp}`));
+      filteredSamples = baseSamples.filter(r => allowedKeys.has(`${r.unit}||${r.comp}`));
+
       updateKpisAndCharts();
       equipPage = 1;
       dbPage = 1;
@@ -1845,7 +1858,6 @@
 
       const rows = [];
       groups.forEach((list) => {
-        // Urutkan menaik berdasarkan tanggal sampel & nomor sampel agar index terakhir = sampel paling terbaru
         list.sort((a, b) => (a.ts - b.ts) || String(a.sampleNo).localeCompare(String(b.sampleNo)));
         const n = list.length;
         const last = list[n - 1];
