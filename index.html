@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SOS Oil Analysis Monitoring — Equipment Health & Pareto</title>
+  <title>Oil Analysis Monitoring — Equipment Health & Pareto</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
@@ -112,7 +112,7 @@
 
     .filter-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 8px;
       padding: 9px 12px;
       background: #f1f5f9;
@@ -698,12 +698,24 @@
     <div class="filter-bar">
       <div class="filter-group">
         <label for="filterSearch">Cari Unit / Model / Komponen</label>
-        <input type="text" id="filterSearch" placeholder="Ketik PlantId, C/N, model, atau komponen..." />
+        <input type="text" id="filterSearch" placeholder="Ketik PlantId, Equipment, C/N, model..." />
       </div>
       <div class="filter-group">
         <label for="filterModel">Model Unit (Machine)</label>
         <select id="filterModel">
           <option value="ALL">Semua Model</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterSection">Section Unit</label>
+        <select id="filterSection">
+          <option value="ALL">Semua Section</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filterCluster">Cluster Unit</label>
+        <select id="filterCluster">
+          <option value="ALL">Semua Cluster</option>
         </select>
       </div>
       <div class="filter-group">
@@ -817,6 +829,8 @@
           <thead>
             <tr>
               <th>Unit Number</th>
+              <th>Section</th>
+              <th>Cluster</th>
               <th>C/N</th>
               <th>Model</th>
               <th>Component (Cleaned)</th>
@@ -862,6 +876,8 @@
               <th>Sample Date</th>
               <th>Sample No</th>
               <th>Unit Number</th>
+              <th>Section</th>
+              <th>Cluster</th>
               <th>C/N</th>
               <th>Model</th>
               <th>Component (Cleaned)</th>
@@ -1015,6 +1031,8 @@
                 <tr>
                   <th>No</th>
                   <th>Unit Number</th>
+                  <th>Section</th>
+                  <th>Cluster</th>
                   <th>C/N</th>
                   <th>Model</th>
                   <th>Komponen</th>
@@ -1057,10 +1075,8 @@
     let popHeaders = [];
     let popRows = [];
     let cachedPopMaps = {
-      unitToCn: new Map(),
+      keyToMeta: new Map(),
       cnToUnits: new Map(),
-      unitToModel: new Map(),
-      cnToModel: new Map(),
       serialEntries: []
     };
     let lifetimeByCn = new Map();
@@ -1236,18 +1252,20 @@
     }
 
     function rebuildPopulasiCache() {
-      const unitToCn = new Map();
+      const keyToMeta = new Map();
       const cnToUnits = new Map();
-      const unitToModel = new Map();
-      const cnToModel = new Map();
       const serialEntries = [];
 
       if (!Array.isArray(popHeaders) || !popHeaders.length || !Array.isArray(popRows)) {
-        cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel, serialEntries };
+        cachedPopMaps = { keyToMeta, cnToUnits, serialEntries };
         return;
       }
 
       const headers = popHeaders.map(h => String(h || '').trim().toUpperCase().replace(/\s+/g, ' '));
+      const eqIdx = headers.findIndex(h =>
+        h === 'EQUIPMENT' || h === 'EQUIPMENT NO' || h === 'EQUIPMENT NUMBER' || h === 'NO EQUIPMENT' ||
+        h.includes('EQUIPMENT')
+      );
       const cnIdx = headers.findIndex(h =>
         h === 'C / N' || h === 'C/N' || h === 'CN' || h === 'CODE NUMBER' || h === 'NO UNIT' ||
         h.includes('C/N') || h.includes('C / N') || h.includes('KODE UNIT')
@@ -1260,10 +1278,36 @@
         h === 'TYPE' || h === 'UNIT TYPE' || h === 'MACHINE' || h === 'MACHINE NAME' ||
         h.includes('MODEL') || h.includes('TYPE')
       );
+      const sectionIdx = headers.findIndex(h =>
+        h === 'SECTION' || h === 'UNIT SECTION' || h === 'MODEL SECTION' ||
+        h === 'SEKSI' || h === 'AREA' || h === 'DEPT' || h === 'DEPARTMENT' ||
+        h.includes('SECTION') || h.includes('SEKSI') || h.includes('AREA')
+      );
+      const clusterIdx = headers.findIndex(h =>
+        h === 'CLUSTER' || h === 'UNIT CLUSTER' || h === 'MODEL CLUSTER' ||
+        h.includes('CLUSTER')
+      );
+
+      const attachKey = (rawKey, metaObj) => {
+        const k = normCode(rawKey);
+        if (!k || k.length < 3) return;
+        const existing = keyToMeta.get(k);
+        if (!existing) {
+          keyToMeta.set(k, { ...metaObj });
+        } else {
+          if ((!existing.cn || existing.cn === '-') && metaObj.cn && metaObj.cn !== '-') existing.cn = metaObj.cn;
+          if ((!existing.equipment || existing.equipment === '-') && metaObj.equipment && metaObj.equipment !== '-') existing.equipment = metaObj.equipment;
+          if (!existing.model && metaObj.model) existing.model = metaObj.model;
+          if ((!existing.section || existing.section === '-') && metaObj.section && metaObj.section !== '-') existing.section = metaObj.section;
+          if ((!existing.cluster || existing.cluster === '-') && metaObj.cluster && metaObj.cluster !== '-') existing.cluster = metaObj.cluster;
+        }
+      };
 
       for (let i = 0; i < popRows.length; i++) {
         const row = popRows[i];
         if (!row) continue;
+
+        const eqVal = eqIdx !== -1 ? String(row[eqIdx] || '').trim() : '';
         const cnVal = cnIdx !== -1 ? String(row[cnIdx] || '').trim() : '';
         const normCn = cnVal && cnVal !== '-' ? normCode(cnVal) : '';
 
@@ -1273,12 +1317,26 @@
           modelVal = `${merkVal} ${modelVal}`;
         }
 
-        if (normCn && modelVal && modelVal !== '-' && !cnToModel.has(normCn)) {
-          cnToModel.set(normCn, modelVal);
+        const sectionVal = sectionIdx !== -1 ? String(row[sectionIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+        const clusterVal = clusterIdx !== -1 ? String(row[clusterIdx] || '').trim().replace(/\s+/g, ' ').toUpperCase() : '';
+
+        const metaObj = {
+          equipment: eqVal && eqVal !== '-' ? eqVal : '-',
+          cn: cnVal && cnVal !== '-' ? cnVal : '-',
+          model: modelVal && modelVal !== '-' ? modelVal : '',
+          section: sectionVal && sectionVal !== '-' ? sectionVal : '-',
+          cluster: clusterVal && clusterVal !== '-' ? clusterVal : '-'
+        };
+
+        if (eqVal && eqVal !== '-') {
+          attachKey(eqVal, metaObj);
+        }
+        if (normCn) {
+          attachKey(normCn, metaObj);
         }
 
         for (let c = 0; c < row.length; c++) {
-          if (c === cnIdx || c === modelIdx || c === merkIdx) continue;
+          if (c === eqIdx || c === cnIdx || c === modelIdx || c === merkIdx || c === sectionIdx || c === clusterIdx) continue;
           const rawCell = String(row[c] || '').trim();
           if (!rawCell || rawCell === '-') continue;
 
@@ -1292,63 +1350,58 @@
             const k = normCode(tokens[t]);
             const digitCount = (k.match(/[0-9]/g) || []).length;
             if (k.length >= 5 && digitCount >= 4) {
-              if (cnVal && cnVal !== '-' && normCn) {
-                if (!unitToCn.has(k)) unitToCn.set(k, cnVal);
+              attachKey(k, metaObj);
+              if (normCn) {
                 if (!cnToUnits.has(normCn)) cnToUnits.set(normCn, new Set());
-                cnToUnits.get(normCn).add(rawCell);
+                cnToUnits.get(normCn).add(eqVal || rawCell);
               }
-              if (modelVal && modelVal !== '-' && !unitToModel.has(k)) {
-                unitToModel.set(k, modelVal);
-              }
-              if (k.length >= 5) {
-                serialEntries.push({ key: k, cn: cnVal, model: modelVal });
-              }
+              serialEntries.push({
+                key: k,
+                equipment: metaObj.equipment,
+                cn: metaObj.cn,
+                model: metaObj.model,
+                section: metaObj.section,
+                cluster: metaObj.cluster
+              });
             }
           }
         }
       }
 
-      cachedPopMaps = { unitToCn, cnToUnits, unitToModel, cnToModel, serialEntries };
+      cachedPopMaps = { keyToMeta, cnToUnits, serialEntries };
     }
 
     function findPopulasiMatch(unitText) {
       const k = normCode(unitText);
       if (!k) return null;
 
-      // 1. Cek exact match langsung
-      if (cachedPopMaps.unitToCn.has(k) || cachedPopMaps.unitToModel.has(k)) {
-        const cn = cachedPopMaps.unitToCn.get(k) || '-';
-        const model = cachedPopMaps.unitToModel.get(k) || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
-        return { cn, model };
+      // 1. Exact match langsung (Equipment Number, C/N, atau Unit/SN)
+      if (cachedPopMaps.keyToMeta.has(k)) {
+        return cachedPopMaps.keyToMeta.get(k);
       }
 
-      // 2. Cek apakah PlantId adalah C/N itu sendiri
-      if (cachedPopMaps.cnToUnits.has(k) || cachedPopMaps.cnToModel.has(k)) {
-        const firstUnit = cachedPopMaps.cnToUnits.get(k)?.values().next().value;
-        const cn = firstUnit ? (cachedPopMaps.unitToCn.get(normCode(firstUnit)) || unitText.trim()) : unitText.trim();
-        return { cn, model: cachedPopMaps.cnToModel.get(k) || '' };
-      }
-
-      // 3. Cek angka serial murni
+      // 2. Cek angka serial murni
       const digitsOnly = (k.match(/[0-9]{5,}/g) || [])[0];
-      if (digitsOnly && (cachedPopMaps.unitToCn.has(digitsOnly) || cachedPopMaps.unitToModel.has(digitsOnly))) {
-        const cn = cachedPopMaps.unitToCn.get(digitsOnly) || '-';
-        const model = cachedPopMaps.unitToModel.get(digitsOnly) || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
-        return { cn, model };
+      if (digitsOnly && cachedPopMaps.keyToMeta.has(digitsOnly)) {
+        return cachedPopMaps.keyToMeta.get(digitsOnly);
       }
 
-      // 4. Cek kecocokan parsial / suffix
+      // 3. Kecocokan parsial / suffix (misal EX20009529 atau X9529)
       const list = cachedPopMaps.serialEntries || [];
       for (let i = 0; i < list.length; i++) {
         const entry = list[i];
         if (entry.key.endsWith(k) || k.endsWith(entry.key) || (k.length >= 7 && entry.key.includes(k))) {
-          const cn = entry.cn && entry.cn !== '-' ? entry.cn : '-';
-          const model = entry.model || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
-          return { cn, model };
+          return {
+            equipment: entry.equipment || '-',
+            cn: entry.cn || '-',
+            model: entry.model || '',
+            section: entry.section || '-',
+            cluster: entry.cluster || '-'
+          };
         }
       }
 
-      // 5. Toleransi beda 1-2 karakter (misal HT10681178 vs HT010681178) dengan awalan huruf sama
+      // 4. Toleransi beda 1-2 karakter dengan awalan huruf sama
       const prefixLetters = (k.match(/^[A-Z]+/) || [''])[0];
       let bestFuzzy = null;
       let bestDist = 3;
@@ -1357,15 +1410,19 @@
         if (Math.abs(entry.key.length - k.length) > 2) continue;
         if (prefixLetters && !entry.key.startsWith(prefixLetters)) continue;
         const dist = editDistanceWithin(k, entry.key, 2);
-        if (dist < bestDist && (entry.cn || entry.model)) {
+        if (dist < bestDist && (entry.cn || entry.model || entry.section || entry.cluster)) {
           bestDist = dist;
           bestFuzzy = entry;
         }
       }
       if (bestFuzzy) {
-        const cn = bestFuzzy.cn && bestFuzzy.cn !== '-' ? bestFuzzy.cn : '-';
-        const model = bestFuzzy.model || (cn !== '-' ? cachedPopMaps.cnToModel.get(normCode(cn)) : '');
-        return { cn, model };
+        return {
+          equipment: bestFuzzy.equipment || '-',
+          cn: bestFuzzy.cn || '-',
+          model: bestFuzzy.model || '',
+          section: bestFuzzy.section || '-',
+          cluster: bestFuzzy.cluster || '-'
+        };
       }
 
       return null;
@@ -1374,6 +1431,16 @@
     function getCnForUnit(unitText) {
       const m = findPopulasiMatch(unitText);
       return (m && m.cn) || '-';
+    }
+
+    function getSectionForUnit(unitText) {
+      const m = findPopulasiMatch(unitText);
+      return (m && m.section) || '-';
+    }
+
+    function getClusterForUnit(unitText) {
+      const m = findPopulasiMatch(unitText);
+      return (m && m.cluster) || '-';
     }
 
     function getModelFromPopulasi(unitText, fallbackModel) {
@@ -1524,7 +1591,7 @@
       let headerIdx = 0;
       for (let i = 0; i < Math.min(nonEmptyRows.length, 10); i++) {
         const joined = nonEmptyRows[i].join(' ').toUpperCase();
-        if (joined.includes('C/N') || joined.includes('C / N') || joined.includes('MODEL') || joined.includes('SERIAL') || nonEmptyRows[i].filter(c => c !== '').length >= 3) {
+        if (joined.includes('C/N') || joined.includes('C / N') || joined.includes('EQUIPMENT') || joined.includes('MODEL') || joined.includes('SERIAL') || nonEmptyRows[i].filter(c => c !== '').length >= 3) {
           headerIdx = i;
           break;
         }
@@ -1687,6 +1754,8 @@
     function refreshModelsAndTable() {
       rawSamples.forEach(r => {
         r.cn = getCnForUnit(r.unit);
+        r.section = getSectionForUnit(r.unit);
+        r.cluster = getClusterForUnit(r.unit);
         r.model = cleanMachineName(r.modelRaw || r.model, r.unit);
       });
       populateFilterOptions();
@@ -1753,25 +1822,41 @@
 
     function populateFilterOptions() {
       const modelSel = document.getElementById('filterModel');
+      const secSel = document.getElementById('filterSection');
+      const cluSel = document.getElementById('filterCluster');
       const compSel = document.getElementById('filterComp');
       const probSel = document.getElementById('filterProblem');
 
       const prevModel = modelSel.value;
+      const prevSec = secSel ? secSel.value : 'ALL';
+      const prevClu = cluSel ? cluSel.value : 'ALL';
       const prevComp = compSel.value;
       const prevProb = probSel.value;
 
       const models = [...new Set(rawSamples.map(r => r.model).filter(Boolean))].sort();
+      const sections = [...new Set(rawSamples.map(r => r.section).filter(s => s && s !== '-'))].sort();
+      const clusters = [...new Set(rawSamples.map(r => r.cluster).filter(c => c && c !== '-'))].sort();
       const comps = [...new Set(rawSamples.map(r => r.comp).filter(Boolean))].sort();
       const probs = [...new Set(rawSamples.map(r => r.problem).filter(Boolean))].sort();
 
       modelSel.innerHTML = '<option value="ALL">Semua Model (' + models.length + ')</option>' +
         models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      if (secSel) {
+        secSel.innerHTML = '<option value="ALL">Semua Section (' + sections.length + ')</option>' +
+          sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      }
+      if (cluSel) {
+        cluSel.innerHTML = '<option value="ALL">Semua Cluster (' + clusters.length + ')</option>' +
+          clusters.map(cl => `<option value="${escapeHtml(cl)}">${escapeHtml(cl)}</option>`).join('');
+      }
       compSel.innerHTML = '<option value="ALL">Semua Komponen (' + comps.length + ')</option>' +
         comps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       probSel.innerHTML = '<option value="ALL">Semua Problem (' + probs.length + ')</option>' +
         probs.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
 
       if (models.includes(prevModel)) modelSel.value = prevModel;
+      if (secSel && sections.includes(prevSec)) secSel.value = prevSec;
+      if (cluSel && clusters.includes(prevClu)) cluSel.value = prevClu;
       if (comps.includes(prevComp)) compSel.value = prevComp;
       if (probs.includes(prevProb)) probSel.value = prevProb;
 
@@ -1796,19 +1881,23 @@
         : [];
 
       const m = document.getElementById('filterModel').value;
+      const sec = document.getElementById('filterSection')?.value || 'ALL';
+      const clu = document.getElementById('filterCluster')?.value || 'ALL';
       const c = document.getElementById('filterComp').value;
       const code = document.getElementById('filterCode').value;
       const prob = document.getElementById('filterProblem').value;
       const includeFuel = document.getElementById('includeFuelToggle')?.checked || false;
 
       const baseSamples = rawSamples.filter(r => {
-        if (!includeFuel && isFuelOrNonUnitSample(r) && c === 'ALL' && m === 'ALL' && !q) {
+        if (!includeFuel && isFuelOrNonUnitSample(r) && c === 'ALL' && m === 'ALL' && sec === 'ALL' && clu === 'ALL' && !q) {
           return false;
         }
         if (m !== 'ALL' && r.model !== m) return false;
+        if (sec !== 'ALL' && (r.section || '-') !== sec) return false;
+        if (clu !== 'ALL' && (r.cluster || '-') !== clu) return false;
         if (c !== 'ALL' && r.comp !== c) return false;
         if (q) {
-          const hay = `${r.unit} ${r.cn} ${r.model} ${r.comp} ${r.compRaw} ${r.sampleNo} ${r.problem} ${r.diag}`.toLowerCase();
+          const hay = `${r.unit} ${r.section || ''} ${r.cluster || ''} ${r.cn} ${r.model} ${r.comp} ${r.compRaw} ${r.sampleNo} ${r.problem} ${r.diag}`.toLowerCase();
           const matchCnUnit = mappedUnitsFromCn.some(u => r.unit.toLowerCase().includes(u));
           if (!hay.includes(q) && !matchCnUnit) return false;
         }
@@ -1854,6 +1943,8 @@
 
         rows.push({
           unit: last.unit,
+          section: last.section || getSectionForUnit(last.unit) || '-',
+          cluster: last.cluster || getClusterForUnit(last.unit) || '-',
           cn: last.cn || '-',
           model: last.model,
           comp: last.comp,
@@ -2042,6 +2133,8 @@
       tbody.innerHTML = pageItems.map(r => `
         <tr>
           <td><span class="unit-link" onclick="openTrendFor('${escapeHtml(r.unit)}', '${escapeHtml(r.comp)}')">${escapeHtml(r.unit)}</span></td>
+          <td>${escapeHtml(r.section || '-')}</td>
+          <td>${escapeHtml(r.cluster || '-')}</td>
           <td>${escapeHtml(r.cn)}</td>
           <td>${escapeHtml(r.model)}</td>
           <td><strong>${escapeHtml(r.comp)}</strong></td>
@@ -2085,6 +2178,8 @@
           <td>${escapeHtml(r.dateSampled)}</td>
           <td>${escapeHtml(r.sampleNo)}</td>
           <td><span class="unit-link" onclick="openTrendFor('${escapeHtml(r.unit)}', '${escapeHtml(r.comp)}')">${escapeHtml(r.unit)}</span></td>
+          <td>${escapeHtml(r.section || '-')}</td>
+          <td>${escapeHtml(r.cluster || '-')}</td>
           <td>${escapeHtml(r.cn)}</td>
           <td>${escapeHtml(r.model)}</td>
           <td><strong>${escapeHtml(r.comp)}</strong></td>
@@ -2149,8 +2244,11 @@
         .filter(r => r.unit === unit && r.comp === comp)
         .sort((a, b) => (a.ts - b.ts) || String(a.sampleNo).localeCompare(String(b.sampleNo)));
 
-      const modelName = series.length ? series[series.length - 1].model : '-';
-      document.getElementById('trendUnitInfo').textContent = `Model: ${modelName} | Total Sampel: ${series.length}`;
+      const lastRow = series.length ? series[series.length - 1] : null;
+      const modelName = lastRow ? lastRow.model : '-';
+      const secName = lastRow ? (lastRow.section || '-') : '-';
+      const cluName = lastRow ? (lastRow.cluster || '-') : '-';
+      document.getElementById('trendUnitInfo').textContent = `Model: ${modelName} | Section: ${secName} | Cluster: ${cluName} | Total Sampel: ${series.length}`;
       const labels = series.map(s => s.smu ? `${s.dateSampled} (${s.smu} HM)` : s.dateSampled);
 
       const makeLine = (existingChart, canvasId, datasets) => {
@@ -2228,6 +2326,8 @@
 
     function getExecutiveReportData() {
       const m = document.getElementById('filterModel').value;
+      const sec = document.getElementById('filterSection')?.value || 'ALL';
+      const clu = document.getElementById('filterCluster')?.value || 'ALL';
       const c = document.getElementById('filterComp').value;
       const code = document.getElementById('filterCode').value;
       const prob = document.getElementById('filterProblem').value;
@@ -2235,6 +2335,8 @@
 
       const filters = [];
       if (m !== 'ALL') filters.push(`Model: ${m}`);
+      if (sec !== 'ALL') filters.push(`Section: ${sec}`);
+      if (clu !== 'ALL') filters.push(`Cluster: ${clu}`);
       if (c !== 'ALL') filters.push(`Komponen: ${c}`);
       if (code !== 'ALL') filters.push(`Status: ${code}`);
       if (prob !== 'ALL') filters.push(`Problem: ${prob}`);
@@ -2313,9 +2415,11 @@
     function buildWaDraftText(meta, recText) {
       const topList = meta.reportRows.slice(0, 10).map((r, i) => {
         const idLabel = r.cn && r.cn !== '-' ? `${r.cn} / ${r.unit}` : r.unit;
+        const metaTags = [r.section && r.section !== '-' ? r.section : '', r.cluster && r.cluster !== '-' ? r.cluster : ''].filter(Boolean).join(' - ');
+        const tagText = metaTags ? ` [${metaTags}]` : '';
         const cleanLife = sanitizeLifetimeValue(r.lifetime);
         const lifeInfo = cleanLife !== '-' ? ` | Life: ${cleanLife}` : '';
-        return `${i + 1}. [${r.lastCode}] *${idLabel}* (${r.model} - ${r.comp}${lifeInfo}) → ${r.lastResult}`;
+        return `${i + 1}. [${r.lastCode}] *${idLabel}*${tagText} (${r.model} - ${r.comp}${lifeInfo}) → ${r.lastResult}`;
       }).join('\n');
 
       const extraCount = meta.reportRows.length > 10 ? `\n...dan ${meta.reportRows.length - 10} unit/komponen lainnya (detail lengkap pada lampiran PPTX/PDF).` : '';
@@ -2372,6 +2476,8 @@
         <tr>
           <td>${idx + 1}</td>
           <td><strong>${escapeHtml(r.unit)}</strong></td>
+          <td>${escapeHtml(r.section || '-')}</td>
+          <td>${escapeHtml(r.cluster || '-')}</td>
           <td>${escapeHtml(r.cn)}</td>
           <td>${escapeHtml(r.model)}</td>
           <td>${escapeHtml(r.comp)}</td>
@@ -2453,6 +2559,8 @@
           [
             { text: 'No', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF', align: 'center' } },
             { text: 'Unit Number', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
+            { text: 'Section', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
+            { text: 'Cluster', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
             { text: 'C/N', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
             { text: 'Model', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
             { text: 'Komponen', options: { bold: true, fill: '4C8EC9', color: 'FFFFFF' } },
@@ -2469,6 +2577,8 @@
             return [
               { text: String(globalNo), options: { align: 'center' } },
               { text: r.unit, options: { bold: true } },
+              { text: r.section || '-' },
+              { text: r.cluster || '-' },
               { text: r.cn },
               { text: r.model },
               { text: r.comp, options: { bold: true } },
@@ -2483,8 +2593,8 @@
 
         slide.addTable(tableData, {
           x: 0.4, y: 0.8, w: 12.53,
-          colW: [0.45, 1.45, 1.05, 1.55, 1.75, 0.9, 1.15, 1.0, 0.65, 2.58],
-          fontSize: 9,
+          colW: [0.4, 1.25, 0.9, 1.45, 0.85, 1.35, 1.55, 0.8, 1.0, 0.9, 0.55, 1.83],
+          fontSize: 8.5,
           border: { pt: 0.5, color: 'CBD5E1' },
           rowH: 0.34,
           valign: 'middle'
@@ -2563,10 +2673,12 @@
       doc.autoTable({
         startY: 155,
         margin: { left: 12, right: 12 },
-        head: [['No', 'Unit Number', 'C/N', 'Model', 'Komponen', 'Lifetime', 'Last Sample', 'Last SMU', 'Code', 'Problem / Temuan']],
+        head: [['No', 'Unit Number', 'Section', 'Cluster', 'C/N', 'Model', 'Komponen', 'Lifetime', 'Last Sample', 'Last SMU', 'Code', 'Problem / Temuan']],
         body: meta.reportRows.map((r, i) => [
           i + 1,
           r.unit,
+          r.section || '-',
+          r.cluster || '-',
           r.cn,
           r.model,
           r.comp,
@@ -2599,11 +2711,15 @@
             const modelRaw = String(row['Machine Name'] || '').trim();
             const comp = cleanComponentName(compRaw);
             const cn = getCnForUnit(unit);
+            const section = getSectionForUnit(unit);
+            const cluster = getClusterForUnit(unit);
             const model = cleanMachineName(modelRaw, unit);
             const code = parseStatusCode(row['OverallSampleStatus']);
             const ds = String(row['DateSampled'] || '').trim();
             const rec = {
               unit,
+              section,
+              cluster,
               cn,
               model,
               modelRaw,
@@ -2642,7 +2758,7 @@
 
     function exportFilteredCsv() {
       const headers = [
-        'UnitNumber', 'C/N', 'Model', 'Component_Cleaned', 'Lifetime',
+        'UnitNumber', 'Section', 'Cluster', 'C/N', 'Model', 'Component_Cleaned', 'Lifetime',
         'LastSample', 'LastSMU', 'OilHours', 'LastCode', 'LastProblem',
         'PrevSample1', 'PrevCode1', 'PrevResult1'
       ];
@@ -2653,7 +2769,7 @@
       const lines = [
         headers.join(','),
         ...equipSummaryRows.map(r => [
-          r.unit, r.cn, r.model, r.comp, sanitizeLifetimeValue(r.lifetime),
+          r.unit, r.section || '-', r.cluster || '-', r.cn, r.model, r.comp, sanitizeLifetimeValue(r.lifetime),
           r.lastSample, r.lastSmu ?? '', r.oilHours ?? '', r.lastCode, r.lastResult,
           r.prev1, r.code1, r.prevResult1
         ].map(escapeCsv).join(','))
@@ -2735,9 +2851,12 @@
       loadLifetimeCsv();
     }
 
-    ['filterSearch', 'filterModel', 'filterComp', 'filterCode', 'filterProblem'].forEach(id => {
-      document.getElementById(id).addEventListener('input', applyFilters);
-      document.getElementById(id).addEventListener('change', applyFilters);
+    ['filterSearch', 'filterModel', 'filterSection', 'filterCluster', 'filterComp', 'filterCode', 'filterProblem'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', applyFilters);
+        el.addEventListener('change', applyFilters);
+      }
     });
 
     document.getElementById('includeFuelToggle').addEventListener('change', applyFilters);
@@ -2745,6 +2864,10 @@
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       document.getElementById('filterSearch').value = '';
       document.getElementById('filterModel').value = 'ALL';
+      const secEl = document.getElementById('filterSection');
+      if (secEl) secEl.value = 'ALL';
+      const cluEl = document.getElementById('filterCluster');
+      if (cluEl) cluEl.value = 'ALL';
       document.getElementById('filterComp').value = 'ALL';
       document.getElementById('filterCode').value = 'ALL';
       document.getElementById('filterProblem').value = 'ALL';
