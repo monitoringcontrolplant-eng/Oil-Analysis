@@ -685,7 +685,7 @@
         <span id="datasetMeta" style="font-weight:400; font-size:11px; color:#cbd5e1;">Memuat sos_latest.csv...</span>
       </div>
       <div class="toolbar-actions">
-        <button class="btn btn-exec" id="openExecReportBtn" type="button">Report Direksi (PPT / PDF / WA)</button>
+        <button class="btn btn-exec" id="openExecReportBtn" type="button">Export Laporan (PPT / PDF / WA)</button>
         <label class="btn btn-primary" style="margin:0;">
           Upload CSV Lab Baru
           <input type="file" id="csvUploadInput" accept=".csv,text/csv" style="display:none;" />
@@ -989,16 +989,16 @@
     </div>
   </div>
 
-  <!-- MODAL REVIEW & EXPORT EXECUTIVE REPORT DIREKSI -->
+  <!-- MODAL REVIEW & EXPORT REPORT -->
   <div id="execReportModal" class="exec-modal-backdrop hidden-section">
     <div class="exec-modal">
       <div class="exec-modal-header">
-        <h3>REVIEW LAPORAN EKSEKUTIF DIREKSI (PPTX / PDF / DRAFT WA)</h3>
+        <h3>REVIEW LAPORAN KONDISI UNIT (PPTX / PDF / DRAFT WA)</h3>
         <button type="button" id="closeExecModalBtn" class="btn" style="padding:3px 9px;">Tutup ✕</button>
       </div>
       <div class="exec-modal-body">
         <div class="exec-preview-card">
-          <h4>1. Ringkasan Eksekutif &amp; Filter Aktif</h4>
+          <h4>1. Ringkasan Data &amp; Filter Aktif</h4>
           <div id="execFilterSummary" style="font-size:11.5px; color:#334155; margin-bottom:8px; font-weight:600;"></div>
           <div class="exec-kpi-grid" id="execKpiGrid"></div>
           <div class="exec-charts-preview">
@@ -1014,7 +1014,7 @@
         </div>
 
         <div class="exec-preview-card">
-          <h4>2. Rekomendasi Tindakan Manajemen (Bisa Diedit Sebelum Download / Kirim WA)</h4>
+          <h4>2. Rekomendasi Tindakan Teknis (Bisa Diedit Sebelum Download / Kirim WA)</h4>
           <textarea id="execRecTextarea" class="exec-textarea" rows="5"></textarea>
         </div>
 
@@ -1050,7 +1050,7 @@
       </div>
 
       <div class="exec-modal-footer">
-        <span style="font-size:11px; color:#334155; font-weight:600;">Tips: Unduh &amp; cek PPTX/PDF dulu, lalu klik Salin Draft WA untuk ditempel di chat Direksi.</span>
+        <span style="font-size:11px; color:#334155; font-weight:600;">Tips: Unduh &amp; cek PPTX/PDF dulu, lalu klik Salin Draft WA untuk ditempel di chat.</span>
         <div class="exec-btn-group">
           <button type="button" id="downloadExecPptxBtn" class="btn btn-ppt">Download PPTX (Review)</button>
           <button type="button" id="downloadExecPdfBtn" class="btn btn-pdf">Download PDF (Review)</button>
@@ -1244,6 +1244,21 @@
       return s;
     }
 
+    function getLifetimeColorRgb(val) {
+      const clean = sanitizeLifetimeValue(val);
+      if (!clean || clean === '-' || clean === '...') return [100, 116, 139];
+      const num = parseFloat(String(clean).replace('%', '').replace(',', '.'));
+      if (Number.isNaN(num)) return [15, 23, 42];
+      if (num >= 100) return [185, 28, 28];
+      if (num >= 80) return [217, 119, 6];
+      return [21, 128, 61];
+    }
+
+    function getLifetimeHex(val) {
+      const [r, g, b] = getLifetimeColorRgb(val);
+      return [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
     function isFuelOrNonUnitSample(row) {
       const comp = String(row.comp || '').toUpperCase();
       const unit = String(row.unit || '').toUpperCase();
@@ -1375,18 +1390,15 @@
       const k = normCode(unitText);
       if (!k) return null;
 
-      // 1. Exact match langsung (Equipment Number, C/N, atau Unit/SN)
       if (cachedPopMaps.keyToMeta.has(k)) {
         return cachedPopMaps.keyToMeta.get(k);
       }
 
-      // 2. Cek angka serial murni
       const digitsOnly = (k.match(/[0-9]{5,}/g) || [])[0];
       if (digitsOnly && cachedPopMaps.keyToMeta.has(digitsOnly)) {
         return cachedPopMaps.keyToMeta.get(digitsOnly);
       }
 
-      // 3. Kecocokan parsial / suffix (misal EX20009529 atau X9529)
       const list = cachedPopMaps.serialEntries || [];
       for (let i = 0; i < list.length; i++) {
         const entry = list[i];
@@ -1401,7 +1413,6 @@
         }
       }
 
-      // 4. Toleransi beda 1-2 karakter dengan awalan huruf sama
       const prefixLetters = (k.match(/^[A-Z]+/) || [''])[0];
       let bestFuzzy = null;
       let bestDist = 3;
@@ -1534,13 +1545,10 @@
     }
 
     function getLifetimeStyle(val) {
+      const [r, g, b] = getLifetimeColorRgb(val);
       const clean = sanitizeLifetimeValue(val);
-      if (!clean || clean === '-' || clean === '...') return 'color:#64748b; font-weight:400;';
-      const num = parseFloat(String(clean).replace('%', '').replace(',', '.'));
-      if (Number.isNaN(num)) return 'color:#0f172a; font-weight:700;';
-      if (num >= 100) return 'color:#b91c1c; font-weight:700;';
-      if (num >= 80) return 'color:#d97706; font-weight:700;';
-      return 'color:#15803d; font-weight:700;';
+      const weight = (!clean || clean === '-' || clean === '...') ? '400' : '700';
+      return `color:rgb(${r},${g},${b}); font-weight:${weight};`;
     }
 
     function parseDelimitedText(text) {
@@ -2341,7 +2349,7 @@
       if (code !== 'ALL') filters.push(`Status: ${code}`);
       if (prob !== 'ALL') filters.push(`Problem: ${prob}`);
       if (q) filters.push(`Kata Kunci: "${q}"`);
-      const filterText = filters.length ? filters.join(' | ') : 'Semua Unit & Komponen (Full Fleet)';
+      const filterText = filters.length ? filters.join(' | ') : 'Semua Unit & Komponen';
 
       let cntX = 0, cntC = 0, cntN = 0;
       const probMap = new Map();
@@ -2505,11 +2513,11 @@
       const pptx = new PptxGenJS();
       pptx.layout = 'LAYOUT_WIDE';
       pptx.author = 'Plant Condition Monitoring';
-      pptx.title = 'SOS Oil Analysis Executive Report';
+      pptx.title = 'SOS Oil Analysis Condition Report';
 
       const s1 = pptx.addSlide();
       s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.85, fill: { color: '1E293B' } });
-      s1.addText('SOS OIL ANALYSIS — EXECUTIVE CONDITION MONITORING REPORT', {
+      s1.addText('SOS OIL ANALYSIS — CONDITION MONITORING REPORT', {
         x: 0.4, y: 0.15, w: 12.5, h: 0.35, fontSize: 18, bold: true, color: 'FFFFFF'
       });
       s1.addText(`Tanggal: ${meta.dateStr}   |   Filter: ${meta.filterText}`, {
@@ -2539,7 +2547,7 @@
       s1.addImage({ data: donutImg, x: 8.45, y: 2.35, w: 4.38, h: 2.85 });
 
       s1.addShape(pptx.ShapeType.rect, { x: 0.4, y: 5.45, w: 12.53, h: 1.75, fill: { color: 'FFFBEB' }, line: { color: 'F59E0B', width: 1 } });
-      s1.addText('REKOMENDASI TINDAKAN MANAJEMEN:', { x: 0.55, y: 5.52, w: 12.2, h: 0.25, fontSize: 11, bold: true, color: '92400E' });
+      s1.addText('REKOMENDASI TINDAKAN TEKNIS:', { x: 0.55, y: 5.52, w: 12.2, h: 0.25, fontSize: 11, bold: true, color: '92400E' });
       s1.addText(recText, { x: 0.55, y: 5.8, w: 12.2, h: 1.32, fontSize: 9.5, color: '1E293B', valign: 'top' });
 
       const chunkSize = 16;
@@ -2574,6 +2582,7 @@
             const globalNo = (pageIdx * chunkSize) + idx + 1;
             const codeFill = r.lastCode === 'X' ? 'FEE2E2' : r.lastCode === 'C' ? 'FEF3C7' : 'DCFCE7';
             const codeColor = r.lastCode === 'X' ? '991B1B' : r.lastCode === 'C' ? '92400E' : '166534';
+            const cleanLife = sanitizeLifetimeValue(r.lifetime);
             return [
               { text: String(globalNo), options: { align: 'center' } },
               { text: r.unit, options: { bold: true } },
@@ -2582,7 +2591,7 @@
               { text: r.cn },
               { text: r.model },
               { text: r.comp, options: { bold: true } },
-              { text: sanitizeLifetimeValue(r.lifetime), options: { align: 'center', bold: true } },
+              { text: cleanLife, options: { align: 'center', bold: true, color: getLifetimeHex(cleanLife) } },
               { text: r.lastSample, options: { align: 'center' } },
               { text: r.lastSmu !== null ? r.lastSmu.toLocaleString('id-ID') : '-', options: { align: 'right' } },
               { text: r.lastCode, options: { align: 'center', bold: true, fill: codeFill, color: codeColor } },
@@ -2601,7 +2610,7 @@
         });
       });
 
-      pptx.writeFile({ fileName: `SOS_Executive_Report_${new Date().toISOString().slice(0, 10)}.pptx` });
+      pptx.writeFile({ fileName: `SOS_Condition_Report_${new Date().toISOString().slice(0, 10)}.pptx` });
       showToast('File PPTX berhasil diunduh! Silakan dibuka untuk review.');
     }
 
@@ -2623,7 +2632,7 @@
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(13);
       doc.setFont(undefined, 'bold');
-      doc.text('SOS OIL ANALYSIS — EXECUTIVE CONDITION MONITORING REPORT', 12, 9);
+      doc.text('SOS OIL ANALYSIS — CONDITION MONITORING REPORT', 12, 9);
       doc.setFontSize(8.5);
       doc.setFont(undefined, 'normal');
       doc.text(`Tanggal: ${meta.dateStr}   |   Filter: ${meta.filterText}`, 12, 15.5);
@@ -2663,12 +2672,14 @@
       doc.setTextColor(146, 64, 14);
       doc.setFontSize(9);
       doc.setFont(undefined, 'bold');
-      doc.text('REKOMENDASI TINDAKAN MANAJEMEN:', 15, 121);
+      doc.text('REKOMENDASI TINDAKAN TEKNIS:', 15, 121);
       doc.setTextColor(30, 41, 59);
       doc.setFontSize(8);
       doc.setFont(undefined, 'normal');
       const splitRec = doc.splitTextToSize(recText, 267);
       doc.text(splitRec, 15, 126.5);
+
+      const lifetimeColIndex = 7;
 
       doc.autoTable({
         startY: 155,
@@ -2690,10 +2701,20 @@
         ]),
         styles: { fontSize: 7.5, cellPadding: 2, lineColor: [203, 213, 225], lineWidth: 0.2 },
         headStyles: { fillColor: [76, 142, 201], textColor: 255, fontStyle: 'bold' },
-        alternateRowStyles: { fillColor: [248, 250, 252] }
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.column.index === lifetimeColIndex) {
+            const val = String(data.cell.raw || '').trim();
+            const [r, g, b] = getLifetimeColorRgb(val);
+            data.cell.styles.textColor = [r, g, b];
+            if (val && val !== '-' && val !== '...') {
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        }
       });
 
-      doc.save(`SOS_Executive_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
+      doc.save(`SOS_Condition_Report_${new Date().toISOString().slice(0, 10)}.pdf`);
       showToast('File PDF berhasil diunduh! Silakan dibuka untuk review.');
     }
 
